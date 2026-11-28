@@ -1,0 +1,40 @@
+name: verification
+
+# Vérification de bout en bout du site en ligne (Supabase, RLS, comptes, synchronisation, PWA, push de test).
+on:
+  workflow_dispatch:
+    inputs:
+      test_push:
+        description: "Envoyer une notification push de test aux appareils abonnés"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONIOENCODING: utf-8
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      TEST_PUSH: ${{ inputs.test_push }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests playwright pywebpush
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/verif_en_ligne.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: verification_en_ligne.json

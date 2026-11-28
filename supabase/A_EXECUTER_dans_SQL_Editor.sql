@@ -116,4 +116,4 @@ create trigger trg_dispatch_refresh before insert on public.refresh_requests
 -- Paramètres du bouton « Actualiser maintenant » (stockés chiffrés dans Supabase Vault)
 delete from vault.secrets where name in ('github_repo','refresh_allowed_emails');
 select vault.create_secret('hadjmoussanacer-beep/phd-immuno-suisse', 'github_repo');
-select vault.create_secret(lower('VOTRE_EMAIL@EXEMPLE.COM'), 'refresh_allowed_emails');
+select vault.create_secret(lower('hadjmoussanacer@gmail.com'), 'refresh_allowed_emails');
