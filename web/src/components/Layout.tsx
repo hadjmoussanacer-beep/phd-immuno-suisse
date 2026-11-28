@@ -45,6 +45,7 @@ export function RefreshButton({ onDone, compact }: { onDone: () => void; compact
       try {
         const { data, error } = await supabase.from("refresh_requests").insert({}).select("status").single();
         if (error) throw new Error(error.message);
+        if (data?.status === "non configuré") throw new Error("jeton GitHub absent du Vault");
         if (data?.status !== "envoyée") {
           setMsg(`Demande ${data?.status || "non traitée"}. La collecte automatique horaire continue.`);
           set(data?.status?.startsWith("ignorée") ? "done" : "error");
