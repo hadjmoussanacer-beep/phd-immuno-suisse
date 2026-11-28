@@ -470,7 +470,7 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
 
 # ---------------------------------------------------------------- re-vérification / statuts
 
-def reverify(http, con, store: Store, seen: set, run_id, ts):
+def reverify(http, con, store: Store, seen: set, run_id, ts, healthy: set | None = None):
     td = today()
     for oid, row in list(store.offers.items()):
         o = row["obj"]
@@ -514,8 +514,12 @@ def reverify(http, con, store: Store, seen: set, run_id, ts):
             if row["status"] == "uncertain" and o.get("primary_source") != "manuel":
                 pass
             elif o.get("primary_source") not in ("manuel",) and row["status"] == "active":
-                store.set_status(oid, "uncertain", "Page toujours en ligne mais plus listée sur le portail source")
+                # une source bloquée / vide lors de ce passage ne prouve pas que l'offre a disparu
+                if healthy is None or any(s in healthy for s in o.get("sources", [])):
+                    store.set_status(oid, "uncertain", "Page toujours en ligne mais plus listée sur le portail source")
             store._save(oid)
+        elif code in (401, 403, 429) or code is None:
+            pass  # accès refusé ou réseau : on ne conclut rien
         else:
             store.set_status(oid, "uncertain", f"Vérification impossible (HTTP {code})")
 
@@ -656,6 +660,7 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
     con.commit()
     store = Store(con)
     seen: set[str] = set()
+    healthy: set[str] = {"manuel"}  # sources ayant réellement renvoyé des annonces lors de ce passage
     totals = {"sources_ok": 0, "sources_ko": 0, "items": 0, "candidates": 0, "new": 0}
     for src in SOURCES:
         if only and src["id"] not in only:
@@ -686,6 +691,8 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
             con.execute("INSERT INTO errors(run_id,ts,source_id,url,message) VALUES(?,?,?,?,?)",
                         (run_id, now_iso(), src["id"], src.get("url") or src.get("home"), err))
             log.warning("Source %s en échec : %s", src["id"], err)
+        if err is None and items:
+            healthy.add(src["id"])
         totals["items"] += len(items)
         totals["candidates"] += stats["candidates"]
         totals["new"] += stats["new"]
@@ -704,7 +711,7 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
         totals["new"] += stats["new"]
         con.commit()
     if not only:
-        reverify(http, con, store, seen, run_id, ts)
+        reverify(http, con, store, seen, run_id, ts, healthy)
     con.commit()
     # contacts des laboratoires (annuaire) : rapprochement par nom de PI
     try:

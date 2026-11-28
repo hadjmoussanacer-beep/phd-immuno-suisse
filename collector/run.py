@@ -20,12 +20,17 @@ def main():
     ap.add_argument("--no-translate", action="store_true")
     ap.add_argument("--labs", action="store_true", help="vérifier aussi l'annuaire des laboratoires")
     ap.add_argument("--labs-only", action="store_true")
+    ap.add_argument("--sync-github", default="", metavar="UTILISATEUR/DEPOT",
+                    help="synchroniser la base avec la branche data du dépôt (récupération avant, envoi après)")
     a = ap.parse_args()
     log = setup_logging()
     if LOCK.exists() and time.time() - LOCK.stat().st_mtime < 3 * 3600:
         log.info("Une collecte est déjà en cours (verrou %s) — abandon.", LOCK)
         return 0
     LOCK.write_text(str(os.getpid()))
+    if a.sync_github:
+        from .ghsync import pull
+        pull(a.sync_github)
     try:
         labs_due = a.labs or a.labs_only
         if not labs_due:
@@ -48,6 +53,9 @@ def main():
             from .pipeline import db
             con = db()
             export_all(con)
+        if a.sync_github:
+            from .ghsync import push
+            push(a.sync_github)
     finally:
         LOCK.unlink(missing_ok=True)
     return 0

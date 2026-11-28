@@ -12,7 +12,11 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
 $principal = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -RunLevel Limited
 
 # 1) collecte horaire
-$a1 = New-ScheduledTaskAction -Execute $Py -Argument "-m collector.run --trigger planifie" -WorkingDirectory $Root
+# si le dépôt GitHub est configuré, la collecte du PC alimente aussi la base en ligne (branche data)
+$remote = (git -C $Root remote get-url origin 2>$null)
+$sync = ""
+if ($remote -match "github\.com[/:]([^/]+/[^/.]+)") { $sync = " --sync-github $($Matches[1])" }
+$a1 = New-ScheduledTaskAction -Execute $Py -Argument "-m collector.run --trigger planifie$sync" -WorkingDirectory $Root
 $t1 = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 1)
 $t1b = New-ScheduledTaskTrigger -AtLogOn -User $User
 $t1b.Delay = "PT3M"
