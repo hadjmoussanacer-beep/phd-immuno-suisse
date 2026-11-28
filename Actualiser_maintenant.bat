@@ -1,5 +1,5 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-".venv\Scripts\python.exe" -m collector.run --trigger "manuel (bat)"
+".venv\Scripts\pythonw.exe" -m collector.run --trigger "manuel (bat)"
 pause

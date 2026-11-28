@@ -2,7 +2,7 @@
 chcp 65001 >nul
 title PhD Immuno Suisse
 cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
+if not exist ".venv\Scripts\pythonw.exe" (
   echo Environnement non installe : lancement de scripts\Installer.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Installer.ps1 || pause
 )
