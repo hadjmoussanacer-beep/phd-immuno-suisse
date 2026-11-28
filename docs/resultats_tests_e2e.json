@@ -1,0 +1,77 @@
+[
+ {
+  "test": "Tableau de bord",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Catalogue : cartes, recherche, filtres, tableau",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Fiche détaillée + score expliqué + bascule traduction/original",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Favoris, statut, notes, suivi des candidatures",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Assistant e-mail FR/EN/DE (aucun envoi automatique)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Annuaire des laboratoires + fiche",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Carte interactive (Leaflet/OSM)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Nouveautés, sources, méthode",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Panneau de notifications",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "API locale /api/status",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Mode hors connexion (PWA, service worker)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Aucune erreur JavaScript (ordinateur)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Mobile : navigation tactile, catalogue, fiche, menu, carte, pas de débordement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Aucune erreur JavaScript (mobile)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Tablette (iPad)",
+  "ok": true,
+  "detail": ""
+ }
+]

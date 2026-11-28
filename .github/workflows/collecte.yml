@@ -1,0 +1,134 @@
+name: collecte
+
+# Collecte horaire des offres + publication du site sur GitHub Pages.
+# La base SQLite (historique des offres) est conservée sur la branche « data » (un seul commit, réécrit à chaque passage).
+on:
+  schedule:
+    - cron: "17 * * * *"        # toutes les heures (GitHub peut décaler de quelques minutes)
+  workflow_dispatch:              # bouton « Run workflow » / bouton « Actualiser maintenant » du site
+  push:
+    branches: [main]
+    paths: ["web/**", "collector/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PYTHONIOENCODING: utf-8
+      SITE_URL: ${{ vars.SITE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer la base (branche data)
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git show origin/data:phd_immuno.sqlite > data/phd_immuno.sqlite || true
+          fi
+          ls -la data
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache environnement Python + modèles de traduction
+        uses: actions/cache@v4
+        with:
+          path: |
+            .venv
+            data/argos-packages
+            data/xdg
+          key: venv-${{ runner.os }}-${{ hashFiles('requirements.txt') }}-v1
+
+      - name: Installer les dépendances
+        run: |
+          if [ ! -x .venv/bin/python ]; then
+            python -m venv .venv
+            .venv/bin/pip install --upgrade pip
+            .venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+            .venv/bin/pip install -r requirements.txt
+          fi
+
+      - name: Collecte, vérification, traduction, notifications
+        run: .venv/bin/python -m collector.run --trigger "github-actions (${{ github.event_name }})"
+
+      - name: Tests
+        run: .venv/bin/python -m pytest -q tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Compiler le site
+        working-directory: web
+        env:
+          CFG_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CFG_SUPABASE_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          CFG_VAPID: ${{ vars.VAPID_PUBLIC_KEY }}
+          CFG_REPO: ${{ github.repository }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          python3 -c "import json,os; u=os.environ.get('CFG_SUPABASE_URL',''); json.dump({'mode':'online','supabaseUrl':u,'supabaseAnonKey':os.environ.get('CFG_SUPABASE_ANON',''),'vapidPublicKey':os.environ.get('CFG_VAPID',''),'refreshEndpoint':(u+'/functions/v1/refresh') if u else '','githubRepo':os.environ['CFG_REPO']}, open('dist/config.json','w'))"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Keepalive (GitHub désactive les tâches planifiées après 60 jours sans activité)
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 45 ]; then
+            git config user.name "collecte-bot"
+            git config user.email "collecte-bot@users.noreply.github.com"
+            date -u +%Y-%m-%dT%H:%MZ > .github/keepalive.txt
+            git add .github/keepalive.txt
+            git commit -qm "keepalive : maintien de la collecte planifiée"
+            git push -q
+          fi
+
+      - name: Sauvegarder la base sur la branche data
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f data/phd_immuno.sqlite ] || exit 0
+          tmp=$(mktemp -d)
+          cp data/phd_immuno.sqlite "$tmp/"
+          cd "$tmp"
+          git init -q -b data
+          git config user.name "collecte-bot"
+          git config user.email "collecte-bot@users.noreply.github.com"
+          git add phd_immuno.sqlite
+          git commit -qm "Base de données – $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data:data

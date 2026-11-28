@@ -1,0 +1,11 @@
+.venv/
+web/node_modules/
+web/dist/
+data/
+logs/
+travail/
+/config.json
+web/public/data/
+__pycache__/
+.pytest_cache/
+*.lock

@@ -1,0 +1,13 @@
+{
+  "site_url": "http://localhost:8787/",
+  "windows_toast": true,
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "port": 587,
+    "user": "votre.adresse@gmail.com",
+    "password": "mot-de-passe-d-application-Gmail",
+    "to": "votre.adresse@gmail.com"
+  },
+  "supabase": { "url": "", "service_role_key": "" },
+  "vapid": { "private_key": "", "subject": "mailto:votre.adresse@example.com" }
+}

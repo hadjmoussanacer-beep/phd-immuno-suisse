@@ -1,0 +1,105 @@
+[
+  {
+    "url": "https://www.lifescience-graduateschool.uzh.ch/en/application/application-process.html",
+    "title": "Life Science Zurich Graduate School – PhD program Microbiology and Immunology (MIM) : appel de candidatures (date limite 1er mai 2027)",
+    "kind": "programme",
+    "institution": "Life Science Zurich Graduate School (UZH/ETH)",
+    "city": "Zurich",
+    "lab": "Programme Microbiology & Immunology (MIM) – groupes de l'UZH et de l'ETH Zurich",
+    "domains": ["Immunologie fondamentale et clinique", "Microbiologie et immunologie", "Maladies infectieuses"],
+    "note": "Appel de programme doctoral (et non poste dans un laboratoire précis). Le programme MIM est l'un des programmes de la LSZGS (lien « Microbiology & Immunology » de la page des programmes). Les projets (80-100 par tour) sont présentés aux candidats présélectionnés.",
+    "fields": {
+      "deadline": "2027-05-01",
+      "deadline_note": "Tour suivant : date limite du 1er mai 2027 (entretiens virtuels 22-25 juin 2027, visites 13-16 juillet 2027) — selon la page officielle",
+      "apply_url": "https://join.lszgs.uzh.ch/",
+      "requirements": "Master (ou équivalent) en sciences naturelles ; candidature possible si le Master est obtenu dans les 6 mois suivant la date limite. Candidature uniquement via l'outil en ligne (pas par e-mail), fichiers PDF.",
+      "experience_level": "débutant (Master)"
+    }
+  },
+  {
+    "url": "https://www.epfl.ch/education/phd/edms-molecular-life-sciences/edms-how-to-apply/",
+    "title": "EPFL – Programme doctoral EDMS (Molecular Life Sciences) : appel 2027 – axes immunologie et interactions hôte-pathogène",
+    "kind": "programme",
+    "institution": "EPFL",
+    "city": "Lausanne",
+    "lab": "Programme doctoral EDMS – laboratoires des Sciences de la vie EPFL",
+    "domains": ["Immunologie fondamentale et clinique", "Maladies infectieuses", "Biologie cellulaire et moléculaire (immunologie)"],
+    "note": "Appel de programme doctoral. L'immunologie et les interactions hôte-pathogène font partie des axes de recherche du programme EDMS ; les laboratoires ayant des postes ouverts sont listés sur la page EDMS « open positions » (surveillée automatiquement).",
+    "fields": {
+      "deadline": "2027-03-31",
+      "deadline_note": "« before March 31st (new deadline as of 2027) or November 1st » — page officielle EDMS",
+      "apply_url": "https://www.epfl.ch/education/phd/edms-molecular-life-sciences/edms-how-to-apply/",
+      "requirements": "Généralement un Master (M.Sc.) dans la discipline ; sélection par les « Hiring Days » (entretiens à Lausanne 6-8 semaines après la date limite, frais remboursés).",
+      "experience_level": "débutant (Master)"
+    }
+  },
+  {
+    "url": "https://lifesciencesphd.unige.ch/program/biomedical-sciences",
+    "title": "Université de Genève – PhD School of Life Sciences, programme Biomedical Sciences (immunologie, microbiologie, pathologie) : prochain appel",
+    "kind": "programme",
+    "institution": "Université de Genève (UNIGE)",
+    "city": "Genève",
+    "lab": "PhD School of Life Sciences (Facultés de médecine et des sciences) – programme Biomedical Sciences",
+    "domains": ["Immunologie fondamentale et clinique", "Maladies auto-immunes", "Maladies infectieuses", "Microbiologie et immunologie"],
+    "note": "Appel de programme doctoral. Le portail de candidature indique : « Annual application deadlines are April 1st and November 1st at 23:59:59 CET ». La date du prochain appel (1er avril 2027) est déduite de ce calendrier annuel.",
+    "fields": {
+      "deadline": "2027-04-01",
+      "deadline_note": "« Annual application deadlines are April 1st and November 1st at 23:59:59 CET » (portail apply.lifesciencesphd.unige.ch)",
+      "apply_url": "https://apply.lifesciencesphd.unige.ch/",
+      "experience_level": "débutant (Master)"
+    }
+  },
+  {
+    "url": "https://irb.usi.ch/training/",
+    "title": "IRB Bellinzona – International PhD Program in Immunology, Cell Biology and Biochemistry (candidature continue auprès des chefs de groupe)",
+    "kind": "programme",
+    "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+    "city": "Bellinzona",
+    "lab": "Programme doctoral IRB (en collaboration avec l'USI)",
+    "domains": ["Immunologie fondamentale et clinique", "Immunologie moléculaire et cellulaire", "Maladies infectieuses"],
+    "note": "Programme sans date limite officielle : les candidats écrivent directement au chef de groupe du laboratoire visé (voir l'annuaire des laboratoires).",
+    "fields": {
+      "deadline_note": "« Applications to the IRB PhD Program have no official deadline: please directly contact the Group Leader of the laboratory you would be interested in »",
+      "experience_level": "débutant (Master)"
+    }
+  },
+  {
+    "url": "https://irb.usi.ch/images/PhD-student_Position_IRB_Monticelli_20260106.pdf",
+    "title": "PhD student position – Molecular Immunology lab (human T cells), IRB Bellinzona",
+    "kind": "offre",
+    "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+    "city": "Bellinzona",
+    "lab": "Molecular Immunology lab (Silvia Monticelli)",
+    "status_hint": "uncertain",
+    "status_reason": "Annonce PDF datée de janvier 2026, toujours en ligne mais plus listée sur la page « Join the team » de l'IRB : poste peut-être pourvu — à confirmer auprès du laboratoire.",
+    "fields": {}
+  },
+  {
+    "url": "https://irb.usi.ch/images/PhD-student_Position_IRB_Nobs_20260206.pdf",
+    "title": "PhD position – novel dendritic cell subsets in respiratory immunity (Nobs lab), IRB Bellinzona",
+    "kind": "offre",
+    "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+    "city": "Bellinzona",
+    "lab": "Nobs lab",
+    "status_hint": "uncertain",
+    "status_reason": "Annonce PDF datée de février 2026, toujours en ligne mais plus listée sur la page « Join the team » de l'IRB : poste peut-être pourvu — à confirmer auprès du laboratoire.",
+    "fields": {}
+  },
+  {
+    "url": "https://www.biozentrum.unibas.ch/phd/international-phd-program/phd-fellowships",
+    "title": "Biozentrum (Université de Bâle) – PhD Fellowships, Summer Call 2027 (ouverture en mars 2027)",
+    "kind": "programme",
+    "institution": "Biozentrum, Université de Bâle",
+    "city": "Bâle",
+    "lab": "Biozentrum International PhD Program (rotation entre groupes, dont biologie de l'infection)",
+    "domains": ["Microbiologie et immunologie", "Maladies infectieuses"],
+    "status_hint": "uncertain",
+    "status_reason": "Appel pas encore ouvert : « Next Call: The Summer Call will open in March 2027 ». Programme généraliste en sciences de la vie (non spécifique à l'immunologie).",
+    "note": "Bourse doctorale entièrement financée (« The fellowship provides full funding for the entire PhD »), choix du laboratoire après rotations.",
+    "fields": {
+      "deadline_note": "Appel d'été 2027 : ouverture annoncée en mars 2027, date limite non encore publiée",
+      "funded": true,
+      "funding": "« The fellowship provides full funding for the entire PhD. »"
+    }
+  }
+]

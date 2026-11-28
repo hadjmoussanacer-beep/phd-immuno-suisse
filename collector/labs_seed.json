@@ -1,0 +1,1119 @@
+[
+ {
+  "id": "institute-fo-cellular-immunology-federica-sallusto",
+  "name": "Cellular Immunology",
+  "pi": "Federica Sallusto",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Cellular Immunology"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-chemokines-in-immunity-mariagrazia-uguccioni",
+  "name": "Chemokines in Immunity",
+  "pi": "Mariagrazia Uguccioni",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Chemokines in Immunity"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-immune-mechanisms-greta-guarda",
+  "name": "Immune Mechanisms",
+  "pi": "Greta Guarda",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Immune Mechanisms"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-immunobiology-caroline-junqueira",
+  "name": "Immunobiology",
+  "pi": "Caroline Junqueira",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Immunobiology"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-immunology-and-infectious-disease-davide-robbia",
+  "name": "Immunology and Infectious Disease",
+  "pi": "Davide Robbiani",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Immunology and Infectious Disease"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-infection-and-immunity-santiago-f-gonzalez",
+  "name": "Infection and Immunity",
+  "pi": "Santiago F. González",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Infection and Immunity"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-molecular-immunology-silvia-monticelli",
+  "name": "Molecular Immunology",
+  "pi": "Silvia Monticelli",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Molecular Immunology"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-microbiome-immune-interactions-samuel-nobs",
+  "name": "Microbiome Immune Interactions",
+  "pi": "Samuel Nobs",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Microbiome Immune Interactions"
+  ],
+  "url": "https://irb.usi.ch/microbiome-immune-interactions/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "institute-fo-systems-immunology-roger-geiger",
+  "name": "Systems Immunology",
+  "pi": "Roger Geiger",
+  "institution": "Institute for Research in Biomedicine (IRB), Bellinzona",
+  "department": "IRB – USI",
+  "city": "Bellinzona",
+  "themes": [
+   "Systems Immunology"
+  ],
+  "url": "https://irb.usi.ch/research/",
+  "found_on": "https://irb.usi.ch/research/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-mucosal-immunology",
+  "name": "Mucosal Immunology",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Mucosal Immunology"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/mucosalimmunology.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-inflammation-research",
+  "name": "Inflammation Research",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Inflammation Research"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/inflammationresearch.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-cellular-immunotherapy",
+  "name": "Cellular Immunotherapy",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Cellular Immunotherapy"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/cellularimmunotherapy.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-molecular-innate-immunity",
+  "name": "Molecular Innate Immunity",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Molecular Innate Immunity"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/molecularinnateimmunity.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-myeloid-cell-immunology",
+  "name": "Myeloid Cell Immunology",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Myeloid Cell Immunology"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/myeloidcellimmunology.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-translational-neuroimmunology",
+  "name": "Translational Neuroimmunology",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Translational Neuroimmunology"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/translationalneuroimmunology.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-precision-cancer-immunology",
+  "name": "Precision Cancer Immunology",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Precision Cancer Immunology"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/precisioncancerimmunology.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-viral-immunobiology",
+  "name": "Viral Immunobiology",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Viral Immunobiology"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/immunobiology.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-molecular-immune-regulation",
+  "name": "Molecular Immune Regulation",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Molecular Immune Regulation"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/molecularimmuneregulation.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-innate-lymphoid-cells-and-cancer",
+  "name": "Innate Lymphoid Cells and cancer",
+  "pi": null,
+  "institution": "Université de Zurich (UZH)",
+  "department": "Institute of Experimental Immunology",
+  "city": "Zurich",
+  "themes": [
+   "Innate Lymphoid Cells and cancer"
+  ],
+  "url": "https://www.immunology.uzh.ch/en/researchunit/innatelymphoidcellsandcancer.html",
+  "found_on": "https://www.immunology.uzh.ch/en/researchunit.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-broz-petr-broz",
+  "name": "Laboratoire Broz",
+  "pi": "Petr Broz",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/broz.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-draber-peter-draber",
+  "name": "Laboratoire Draber",
+  "pi": "Peter Draber",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/draber.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-bieren-julia-esser-von-bieren",
+  "name": "Laboratoire Bieren",
+  "pi": "Julia Esser-von Bieren",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/esser-von-bieren.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-hartenian-ella-hartenian",
+  "name": "Laboratoire Hartenian",
+  "pi": "Ella Hartenian",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/hartenian.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-jourdain-alexis-jourdain",
+  "name": "Laboratoire Jourdain",
+  "pi": "Alexis Jourdain",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/jourdain.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-luther-sanjiv-luther",
+  "name": "Laboratoire Luther",
+  "pi": "Sanjiv Luther",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/luther.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-martinon-fabio-martinon",
+  "name": "Laboratoire Martinon",
+  "pi": "Fabio Martinon",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/martinon.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-mayer-andreas-mayer",
+  "name": "Laboratoire Mayer",
+  "pi": "Andreas Mayer",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/mayer.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-rebsamen-manuele-rebsamen",
+  "name": "Laboratoire Rebsamen",
+  "pi": "Manuele Rebsamen",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/rebsamen.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-schneider-pascal-schneider",
+  "name": "Laboratoire Schneider",
+  "pi": "Pascal Schneider",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/schneider.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-laboratoire-thome-miazza-margot-thome-miazza",
+  "name": "Laboratoire Thome-Miazza",
+  "pi": "Margot Thome-Miazza",
+  "institution": "Université de Lausanne (UNIL)",
+  "department": "Département d'immunobiologie (DIB)",
+  "city": "Epalinges",
+  "themes": [
+   "Immunobiologie"
+  ],
+  "url": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche/thome-miazza.html",
+  "found_on": "https://www.unil.ch/fbm/en/home/menuinst/recherche/ssf/dib/recherche.html",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-immunology-cezmi-a-akdis",
+  "name": "Immunology",
+  "pi": "Cezmi A. Akdis",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "Immunology"
+  ],
+  "url": "https://www.siaf.uzh.ch/immunology.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-b-cell-immunology-willem-van-de-veen",
+  "name": "B Cell Immunology",
+  "pi": "Willem van de Veen",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "B Cell Immunology"
+  ],
+  "url": "https://www.siaf.uzh.ch/Bcell_immunology.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-immune-metabolism-milena-sokolowska",
+  "name": "Immune Metabolism",
+  "pi": "Milena Sokolowska",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "Metabolic reprogramming of epithelial cells and T cells",
+   "allergens and respiratory viruses",
+   "single-cell omics"
+  ],
+  "url": "https://www.siaf.uzh.ch/immune_metabolism.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-immune-regulation-mubeccel-akdis",
+  "name": "Immune Regulation",
+  "pi": "Mübeccel Akdis",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "Peripheral T-cell tolerance",
+   "Th2 effectors in allergy",
+   "regulatory T cells (Treg, Tr1)"
+  ],
+  "url": "https://www.siaf.uzh.ch/dermatology.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-molecular-allergology-katja-barenfaller",
+  "name": "Molecular Allergology",
+  "pi": "Katja Bärenfaller",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "Proteomics and immunopeptidomics of allergy",
+   "allergen immunotherapy",
+   "tolerance"
+  ],
+  "url": "https://www.siaf.uzh.ch/molecular_allergology_katja.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "siaf-swiss-vaccine-development-claudio-rhyner",
+  "name": "Vaccine Development",
+  "pi": "Claudio Rhyner",
+  "institution": "SIAF – Swiss Institute of Allergy and Asthma Research (UZH)",
+  "department": "SIAF",
+  "city": "Davos",
+  "themes": [
+   "Vaccine Development"
+  ],
+  "url": "https://www.siaf.uzh.ch/vaccine_development.html",
+  "found_on": "https://www.siaf.uzh.ch/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-blood-cancer-biology-and-immunotherapy-petya-ap",
+  "name": "Blood Cancer Biology and Immunotherapy",
+  "pi": "Petya Apostolova",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Blood Cancer Biology and Immunotherapy"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/apostolova-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-immunobiology-and-immunotherapy-jean-christophe",
+  "name": "Immunobiology and Immunotherapy",
+  "pi": "Jean-Christophe Beltra",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Immunobiology and Immunotherapy"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/beltra-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-translational-immuno-oncology-mascha-binder",
+  "name": "Translational Immuno-Oncology",
+  "pi": "Mascha Binder",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Translational Immuno-Oncology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/binder-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-translational-immunology-christoph-berger",
+  "name": "Translational Immunology",
+  "pi": "Christoph Berger",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Translational Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/berger-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-immune-cell-biology-mariana-borsa",
+  "name": "Immune Cell Biology",
+  "pi": "Mariana Borsa",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Immune Cell Biology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/borsa-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-pulmonary-infection-biology-lucas-boeck",
+  "name": "Pulmonary Infection Biology",
+  "pi": "Lucas Boeck",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Pulmonary Infection Biology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/boeck-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-clinical-neuroimmunology-tobias-derfuss",
+  "name": "Clinical Neuroimmunology",
+  "pi": "Tobias Derfuss",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Clinical Neuroimmunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/derfuss-/-kuhle-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-cancer-neuroimmunology-karen-dixon",
+  "name": "Cancer Neuroimmunology",
+  "pi": "Karen Dixon",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Cancer Neuroimmunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/dixon-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-liver-immunology-magdalena-filipowicz-sinnreich",
+  "name": "Liver Immunology",
+  "pi": "Magdalena Filipowicz Sinnreich",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Liver Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/filipowicz-sinnreich-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-developmental-immunology-daniela-finke",
+  "name": "Developmental Immunology",
+  "pi": "Daniela Finke",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Developmental Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/finke-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-allergy-and-immunity-karin-hartmann",
+  "name": "Allergy and Immunity",
+  "pi": "Karin Hartmann",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Allergy and Immunity"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/hartmann-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-immunobiology-christoph-hess",
+  "name": "Immunobiology",
+  "pi": "Christoph Hess",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Immunobiology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/hess-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-brain-tumor-immunotherapy-and-biology-gregor-hu",
+  "name": "Brain Tumor Immunotherapy and Biology",
+  "pi": "Gregor Hutter",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Brain Tumor Immunotherapy and Biology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/hutter-/-mariani-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-infection-immunology-carolyn-king",
+  "name": "Infection Immunology",
+  "pi": "Carolyn King",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Infection Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/king-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-cancer-immunotherapy-heinz-laubli",
+  "name": "Cancer Immunotherapy",
+  "pi": "Heinz Läubli",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Cancer Immunotherapy"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/laeubli-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-translational-neuroimmunology-matthias-mehling",
+  "name": "Translational Neuroimmunology",
+  "pi": "Matthias Mehling",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Translational Neuroimmunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/mehling-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-pathology-of-infectious-and-immunologic-disease",
+  "name": "Pathology of Infectious and Immunologic Diseases",
+  "pi": "Kirsten Mertz",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Pathology of Infectious and Immunologic Diseases"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/mertz-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-experimental-neuroimmunology-anne-katrin-probst",
+  "name": "Experimental Neuroimmunology",
+  "pi": "Anne-Katrin Pröbstel",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Experimental Neuroimmunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/proebstel-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-immunodeficiency-mike-recher",
+  "name": "Immunodeficiency",
+  "pi": "Mike Recher",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Immunodeficiency"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/recher-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-clinical-immunology-marten-trendelenburg",
+  "name": "Clinical Immunology",
+  "pi": "Marten Trendelenburg",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Clinical Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/trendelenburg-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-cancer-immunology-alfred-zippelius",
+  "name": "Cancer Immunology",
+  "pi": "Alfred Zippelius",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Cancer Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/zippelius-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-cancer-and-immunobiology-matthias-p-wymann",
+  "name": "Cancer- and Immunobiology",
+  "pi": "Matthias P. Wymann",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Cancer- and Immunobiology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/wymann-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-molecular-and-computational-hematology-immunolo",
+  "name": "Molecular and Computational Hematology-Immunology",
+  "pi": "Judith Zaugg",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Molecular and Computational Hematology-Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/zaugg-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-molecular-immune-regulation-lukas-jeker",
+  "name": "Molecular Immune Regulation",
+  "pi": "Lukas Jeker",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Molecular Immune Regulation"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/jeker-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-pediatric-immunology-georg-hollander",
+  "name": "Pediatric Immunology",
+  "pi": "Georg Holländer",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Pediatric Immunology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/hollaender-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-infection-biology-nina-khanna-gremmelmaier",
+  "name": "Infection Biology",
+  "pi": "Nina Khanna Gremmelmaier",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Infection Biology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/khanna-gremmelmaier-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-experimental-rheumatology-diego-kyburz",
+  "name": "Experimental Rheumatology",
+  "pi": "Diego Kyburz",
+  "institution": "Université de Bâle",
+  "department": "Department of Biomedicine (DBM)",
+  "city": "Bâle",
+  "themes": [
+   "Experimental Rheumatology"
+  ],
+  "url": "https://biomedizin.unibas.ch/en/research/research-groups/kyburz-lab/",
+  "found_on": "https://biomedizin.unibas.ch/en/research/research-groups/",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-bachmann-lab-bachmann",
+  "name": "Bachmann Lab",
+  "pi": "Bachmann",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Translational Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/bachmann_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-eggel-lab-2-eggel",
+  "name": "Eggel Lab 2",
+  "pi": "Eggel",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Translational Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/eggel_lab_2/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-schlapbach-lab-schlapbach",
+  "name": "Schlapbach Lab",
+  "pi": "Schlapbach",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Translational Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/schlapbach_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-eggel-lab-1-eggel",
+  "name": "Eggel Lab 1",
+  "pi": "Eggel",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Rheumatology/Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/eggel_lab_1/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-gote-schniering-lab-gote-schniering",
+  "name": "Gote-Schniering Lab",
+  "pi": "Gote-Schniering",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Rheumatology/Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/gote_schniering_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-klein-lab-klein",
+  "name": "Klein Lab",
+  "pi": "Klein",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Rheumatology/Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/klein_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-maurer-lab-maurer",
+  "name": "Maurer Lab",
+  "pi": "Maurer",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Rheumatology/Immunology"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/maurer_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-allam-lab-allam",
+  "name": "Allam Lab",
+  "pi": "Allam",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Inflammation",
+   "hematopoiesis"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/allam_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "universite-d-schaller-tschan-lab-schaller-tschan",
+  "name": "Schaller Tschan Lab",
+  "pi": "Schaller Tschan",
+  "institution": "Université de Berne",
+  "department": "Department for BioMedical Research (DBMR)",
+  "city": "Berne",
+  "themes": [
+   "Thrombotic autoimmune diseases"
+  ],
+  "url": "https://www.dbmr.unibe.ch/research/research_programs/schaller_tschan_lab/index_eng.html",
+  "found_on": "https://www.dbmr.unibe.ch/research/research_programs/index_eng.html",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-michal-bassani-sternberg-michal-bassani-",
+  "name": "Groupe Michal Bassani-Sternberg",
+  "pi": "Michal Bassani-Sternberg",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology",
+   "tumor biology"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/michal-bassani-sternberg/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-ping-chih-ho-ping-chih-ho",
+  "name": "Groupe Ping-Chih Ho",
+  "pi": "Ping-Chih Ho",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology",
+   "tumor microenvironment"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/ping-chih-ho/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-johanna-joyce-johanna-joyce",
+  "name": "Groupe Johanna Joyce",
+  "pi": "Johanna Joyce",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology",
+   "tumor microenvironment"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/johanna-joyce/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-mikael-pittet-mikael-pittet",
+  "name": "Groupe Mikaël Pittet",
+  "pi": "Mikaël Pittet",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology",
+   "tumor microenvironment"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/mikael-pittet/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-denarda-dangaj-denarda-dangaj",
+  "name": "Groupe Denarda Dangaj",
+  "pi": "Denarda Dangaj",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/denarda-dangaj/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-alexandre-harari-alexandre-harari",
+  "name": "Groupe Alexandre Harari",
+  "pi": "Alexandre Harari",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/alexandre-harari/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ },
+ {
+  "id": "ludwig-insti-groupe-melita-irving-melita-irving",
+  "name": "Groupe Melita Irving",
+  "pi": "Melita Irving",
+  "institution": "Ludwig Institute for Cancer Research Lausanne",
+  "department": "Ludwig Lausanne Branch",
+  "city": "Lausanne",
+  "themes": [
+   "Tumor immunology"
+  ],
+  "url": "https://www.ludwigcancerresearch.org/scientist/melita-irving/",
+  "found_on": "https://www.ludwigcancerresearch.org/location/lausanne/",
+  "spontaneous": true
+ }
+]
