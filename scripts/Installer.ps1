@@ -1,4 +1,4 @@
-# Installation complète (à lancer une seule fois) : environnement Python, modèles de traduction, site web.
+﻿# Installation complète (à lancer une seule fois) : environnement Python, modèles de traduction, site web.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root

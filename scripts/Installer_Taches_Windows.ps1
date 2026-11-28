@@ -1,4 +1,4 @@
-# Installe les tâches planifiées Windows de PhD Immuno Suisse (utilisateur courant, sans droits administrateur) :
+﻿# Installe les tâches planifiées Windows de PhD Immuno Suisse (utilisateur courant, sans droits administrateur) :
 #  1. PhD-Immuno-Collecte : collecte toutes les heures (+ à l'ouverture de session) ; rattrapage si le PC était éteint.
 #  2. PhD-Immuno-Serveur  : démarre le site local http://localhost:8787 à l'ouverture de session.
 # Désinstallation : scripts\Desinstaller_Taches_Windows.ps1

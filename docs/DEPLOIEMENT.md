@@ -9,7 +9,7 @@
 | Base de données en ligne | **SQLite** (branche `data` du dépôt, historique complet) + **Supabase Postgres** (table `offers`) | La collecte recopie les offres dans Supabase à chaque passage. |
 | Authentification + synchronisation favoris/notes/candidatures | **Supabase Auth + Postgres (RLS)** | 50 000 utilisateurs actifs/mois, 500 Mo gratuits ; chaque utilisateur ne voit que ses données. |
 | Notifications push | **Web Push** (clés VAPID) envoyé par GitHub Actions | Gratuit ; abonnements stockés dans Supabase. |
-| « Actualiser maintenant » en ligne | **Fonction Supabase** → API GitHub `workflow_dispatch` | Réservée aux utilisateurs connectés (liste d'e-mails autorisés). |
+| « Actualiser maintenant » en ligne | Table Supabase + déclencheur **pg_net** → API GitHub `workflow_dispatch` | Réservé à votre compte (e-mail autorisé), jeton GitHub chiffré dans Vault. |
 | Alerte e-mail (optionnel) | SMTP (ex. Gmail + mot de passe d'application) | Secrets GitHub `SMTP_*`. |
 
 ### Alternatives étudiées
@@ -34,13 +34,19 @@
 2. **Supabase** : créer un projet gratuit sur https://supabase.com (région Europe — Zurich/Francfort), puis :
    - SQL Editor → coller et exécuter `supabase/schema.sql` ;
    - Authentication → URL Configuration → *Site URL* = URL GitHub Pages ;
-   - Project Settings → API : copier *Project URL*, clé *anon* et clé *service_role*.
-3. Lancer `scripts\Configurer_En_Ligne.ps1` : il génère les clés VAPID, enregistre les secrets GitHub
-   (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) et la variable
-   `VAPID_PUBLIC_KEY`, puis relance le workflow.
-4. (Optionnel) Fonction « Actualiser maintenant » : `supabase functions deploy refresh` puis
-   `supabase secrets set GH_TOKEN=<jeton GitHub fine-grained « Actions: write »> GH_REPO=<utilisateur>/phd-immuno-suisse ALLOWED_EMAILS=<votre e-mail>`.
-   Sans cette étape, le bouton ouvre la page GitHub « Run workflow ».
+   - Project Settings → API Keys : copier *Project URL*, la **Publishable key** (`sb_publishable_…`) et la **Secret key**
+     (`sb_secret_…`) — nouvelles clés, les clés « Legacy » anon/service_role (retirées en 2027) ne sont pas utilisées ;
+   - Account → Access Tokens : créer un jeton `sbp_…` (utilisé une seule fois, révocable ensuite).
+3. Lancer `scripts\Configurer_En_Ligne.ps1` (fenêtre à saisie masquée) : il enregistre `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` dans les **secrets chiffrés** GitHub (transmis sur l'entrée standard, jamais affichés ni écrits),
+   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VAPID_PUBLIC_KEY` en variables ; exécute `supabase/schema.sql` et
+   `supabase/refresh.sql` (tables, RLS, droits, déclencheur) via l'API de gestion ; règle l'URL du site dans Auth ;
+   vérifie la RLS avec deux comptes temporaires ; relance la collecte.
+4. Bouton « Actualiser maintenant » en ligne : un jeton GitHub *fine-grained* limité au dépôt (permission Actions :
+   lecture/écriture) saisi à l'étape 3 est rangé chiffré dans **Supabase Vault** ; un utilisateur connecté et autorisé
+   insère une demande dans `refresh_requests` → déclencheur `pg_net` → `workflow_dispatch` (1 demande / 5 min).
+   Sans jeton, le bouton ouvre la page GitHub « Run workflow ».
+   La clé secrète est envoyée uniquement dans l'en-tête `apikey` (ce n'est pas un JWT).
 5. (Optionnel) Alertes e-mail : secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_EMAIL_TO`.
 6. Ouvrir l'URL GitHub Pages sur le téléphone → « Ajouter à l'écran d'accueil » → Compte & alertes → créer son compte,
    activer les notifications push.

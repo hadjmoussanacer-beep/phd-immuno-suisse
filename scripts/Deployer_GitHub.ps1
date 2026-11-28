@@ -1,21 +1,24 @@
-# Publie le projet sur GitHub (dépôt PUBLIC) et active la collecte horaire + GitHub Pages.
+﻿# Publie le projet sur GitHub (dépôt PUBLIC) et active la collecte horaire + GitHub Pages.
 # Prérequis : GitHub CLI installé (winget install GitHub.cli) et connecté (gh auth login).
 param([string]$Repo = "phd-immuno-suisse")
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + $env:Path
 $gh = (Get-Command gh -ErrorAction SilentlyContinue).Source
-if (-not $gh) { $gh = "B:\Claude_Studio_IA\Dependances\gh\bin\gh.exe" }
+if (-not $gh) { $gh = "C:\Program Files\GitHub CLI\gh.exe" }
 if (-not (Test-Path $gh)) { throw "GitHub CLI introuvable : winget install GitHub.cli puis gh auth login" }
 & $gh auth status | Out-Null
-$user = (& $gh api user --jq .login)
+& $gh auth setup-git | Out-Null
+$user = (& $gh api user --jq .login).Trim()
 Write-Host "Compte GitHub : $user"
 
 if (-not (Test-Path ".git")) { git init -q -b main }
 git add -A
 git -c user.name="$user" -c user.email="$user@users.noreply.github.com" commit -qm "PhD Immuno Suisse : plateforme de veille" 2>$null
-$exists = $true
-try { & $gh repo view "$user/$Repo" | Out-Null } catch { $exists = $false }
+$ErrorActionPreference = "Continue"
+& $gh repo view "$user/$Repo" --json name 2>$null | Out-Null
+$exists = ($LASTEXITCODE -eq 0)
 if (-not $exists) {
   & $gh repo create "$user/$Repo" --public --description "Veille automatisée des doctorats en immunologie en Suisse" --source . --remote origin --push
 } else {

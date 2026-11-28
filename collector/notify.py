@@ -30,7 +30,8 @@ def _cfg():
             "to": env.get("ALERT_EMAIL_TO") or c.get("smtp", {}).get("to"),
         },
         "supabase_url": env.get("SUPABASE_URL") or c.get("supabase", {}).get("url"),
-        "supabase_service_key": env.get("SUPABASE_SERVICE_ROLE_KEY") or c.get("supabase", {}).get("service_role_key"),
+        # nouvelle clé secrète Supabase (sb_secret_…) : envoyée UNIQUEMENT dans l'en-tête « apikey » (ce n'est pas un JWT)
+        "supabase_service_key": env.get("SUPABASE_SECRET_KEY") or c.get("supabase", {}).get("secret_key"),
         "vapid_private": env.get("VAPID_PRIVATE_KEY") or c.get("vapid", {}).get("private_key"),
         "vapid_subject": env.get("VAPID_SUBJECT") or c.get("vapid", {}).get("subject") or "mailto:alertes@example.invalid",
     }
@@ -73,7 +74,7 @@ def _push(cfg, notes):
     import requests
     from pywebpush import WebPushException, webpush
 
-    h = {"apikey": cfg["supabase_service_key"], "Authorization": f"Bearer {cfg['supabase_service_key']}"}
+    h = {"apikey": cfg["supabase_service_key"]}
     r = requests.get(cfg["supabase_url"].rstrip("/") + "/rest/v1/push_subscriptions?select=id,subscription,min_score", headers=h, timeout=30)
     r.raise_for_status()
     subs = r.json()
@@ -101,7 +102,7 @@ def sync_offers_supabase(con):
         return False
     import requests
 
-    h = {"apikey": cfg["supabase_service_key"], "Authorization": f"Bearer {cfg['supabase_service_key']}",
+    h = {"apikey": cfg["supabase_service_key"],
          "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates"}
     rows = []
     for r in con.execute("SELECT id, status, data, first_seen FROM offers"):

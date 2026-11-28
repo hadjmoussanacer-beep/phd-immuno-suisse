@@ -43,11 +43,16 @@ export function RefreshButton({ onDone, compact }: { onDone: () => void; compact
       }
       set("running");
       try {
-        const { data, error } = await supabase.functions.invoke("refresh", { method: "POST" });
-        if (error || !data?.started) throw new Error(error?.message || "échec");
-        setMsg("Collecte lancée sur le serveur (≈ 5-10 min) ; le site se mettra à jour automatiquement.");
+        const { data, error } = await supabase.from("refresh_requests").insert({}).select("status").single();
+        if (error) throw new Error(error.message);
+        if (data?.status !== "envoyée") {
+          setMsg(`Demande ${data?.status || "non traitée"}. La collecte automatique horaire continue.`);
+          set(data?.status?.startsWith("ignorée") ? "done" : "error");
+          return;
+        }
+        setMsg("Collecte lancée sur GitHub Actions (≈ 5-10 min) ; le site se mettra à jour automatiquement.");
         set("done");
-        window.setTimeout(onDone, 8 * 60 * 1000);
+        window.setTimeout(onDone, 9 * 60 * 1000);
       } catch {
         if (config.githubRepo) window.open(`https://github.com/${config.githubRepo}/actions/workflows/collecte.yml`, "_blank");
         setMsg("Déclenchement direct indisponible : la page GitHub Actions s'ouvre (bouton « Run workflow »).");

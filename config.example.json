@@ -8,6 +8,6 @@
     "password": "mot-de-passe-d-application-Gmail",
     "to": "votre.adresse@gmail.com"
   },
-  "supabase": { "url": "", "service_role_key": "" },
+  "supabase": { "url": "", "secret_key": "" },
   "vapid": { "private_key": "", "subject": "mailto:votre.adresse@example.com" }
 }

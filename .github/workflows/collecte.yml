@@ -29,8 +29,8 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       SITE_URL: ${{ vars.SITE_URL }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -87,14 +87,14 @@ jobs:
       - name: Compiler le site
         working-directory: web
         env:
-          CFG_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          CFG_SUPABASE_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+          CFG_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          CFG_SUPABASE_ANON: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           CFG_VAPID: ${{ vars.VAPID_PUBLIC_KEY }}
           CFG_REPO: ${{ github.repository }}
         run: |
           npm ci --no-audit --no-fund
           npm run build
-          python3 -c "import json,os; u=os.environ.get('CFG_SUPABASE_URL',''); json.dump({'mode':'online','supabaseUrl':u,'supabaseAnonKey':os.environ.get('CFG_SUPABASE_ANON',''),'vapidPublicKey':os.environ.get('CFG_VAPID',''),'refreshEndpoint':(u+'/functions/v1/refresh') if u else '','githubRepo':os.environ['CFG_REPO']}, open('dist/config.json','w'))"
+          python3 -c "import json,os; u=os.environ.get('CFG_SUPABASE_URL',''); json.dump({'mode':'online','supabaseUrl':u,'supabaseAnonKey':os.environ.get('CFG_SUPABASE_ANON',''),'vapidPublicKey':os.environ.get('CFG_VAPID',''),'refreshEndpoint':'supabase:refresh_requests' if u else '','githubRepo':os.environ['CFG_REPO']}, open('dist/config.json','w'))"
 
       - uses: actions/upload-pages-artifact@v3
         with:
