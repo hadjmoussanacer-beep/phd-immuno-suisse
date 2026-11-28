@@ -46,7 +46,7 @@
  },
  {
   "test": "API locale /api/status",
-  "ok": true,
+  "ok": false,
   "detail": ""
  },
  {

@@ -13,14 +13,31 @@ from pathlib import Path
 
 from . import score as scoring
 from .classify import NON_SWISS, immuno_relevance, locate, normalize_institution, phd_status
-from .common import DB_PATH, ROOT, Http, clean_ws, now_iso, sha, today
+from .common import ROOT, Http, clean_ws, db_path, now_iso, sha, today
+from .geo_fr import NON_FR, locate_fr, normalize_institution_fr
+from .extract import extract_fr_fields
 from .extract import (detect_lang, extract_contacts, extract_contract, extract_deadline, extract_degree,
                       extract_duration, extract_experience, extract_funding, extract_languages, extract_salary,
                       extract_start, html_to_text, jsonld_jobposting, soup_of, split_sections, strip_accents)
 from .sources import ADAPTERS, SOURCES, SourceBlocked, pdf_text, workday_detail
 
 log = logging.getLogger(__name__)
-MANUAL_PATH = ROOT / "collector" / "manual_offers.json"
+# pays en cours de traitement (une collecte = un pays, base et fichiers séparés)
+CTX = {"cc": "ch"}
+
+
+def manual_path(cc: str | None = None) -> Path:
+    cc = cc or CTX["cc"]
+    return ROOT / "collector" / ("manual_offers.json" if cc == "ch" else f"manual_offers_{cc}.json")
+
+
+def sources_for(cc: str) -> list[dict]:
+    if cc == "fr":
+        from .sources_fr import SOURCES_FR
+        return SOURCES_FR
+    return SOURCES
+
+
 REJECT_TTL_DAYS = 10
 REVERIFY_HOURS = 12
 
@@ -46,8 +63,8 @@ CREATE TABLE IF NOT EXISTS labs(id TEXT PRIMARY KEY, data TEXT, last_verified TE
 """
 
 
-def db() -> sqlite3.Connection:
-    con = sqlite3.connect(DB_PATH)
+def db(cc: str | None = None) -> sqlite3.Connection:
+    con = sqlite3.connect(db_path(cc or CTX["cc"]))
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     return con
@@ -160,6 +177,8 @@ def fetch_detail(http: Http, item: dict, src: dict) -> dict:
     r = http.get(item["url"])
     if r.status_code in (404, 410):
         raise LookupError(f"HTTP {r.status_code}")
+    if "offre-depubliee" in r.url or "offre-depublie" in r.url:
+        raise LookupError("offre dépubliée")
     r.raise_for_status()
     html = r.text
     item["html"] = html
@@ -198,6 +217,8 @@ def build_offer(item: dict, src: dict, verified_at: str) -> dict:
             a = (L or {}).get("address") or {}
             if isinstance(a, dict):
                 loc_txt += " " + " ".join(str(a.get(k, "")) for k in ("addressLocality", "addressRegion", "addressCountry"))
+    if CTX["cc"] == "fr":
+        return build_offer_fr(item, src, verified_at, title, org, loc_txt, text, html, jl)
     inst, inst_city, ila, iln = normalize_institution(org, src.get("institution", ""), title, text[:2500])
     if src.get("institution") and src["id"] in ("uzh", "unibe", "insel", "ethz", "epfl", "epfl_doc", "unige", "irb", "roche", "novartis", "csl", "epfl_edbb", "epfl_edms"):
         # l'institution du portail prime, sauf indication contraire plus précise dans l'annonce
@@ -281,7 +302,95 @@ def build_offer(item: dict, src: dict, verified_at: str) -> dict:
         "text_original": text[:12000],
         "swiss": geo["swiss"],
         "kind": "offre",
+        "country": "ch",
+        "currency": "CHF",
     }
+    return o
+
+
+def _common_fields(item, verified_at, title, text, html, jl) -> dict:
+    """Champs communs aux deux pays (extraction littérale depuis la page)."""
+    secs = split_sections(text)
+    deadline, deadline_note = extract_deadline(text)
+    if not deadline and jl.get("validThrough") and not deadline_note:
+        deadline_note = f"Fin de publication indiquée par la source : {iso(jl['validThrough'])} (pas une date limite explicite)"
+    start = extract_start(text) or (clean_ws(item["start_text"]) if item.get("start_text") else None)
+    funded, funding = extract_funding(text)
+    exp, level = extract_experience(text)
+    contract = extract_contract(" ".join(filter(None, [item.get("employment_type"), item.get("pensum"), title, text[:3000]])))
+    lang = item.get("lang") or detect_lang(text)
+    lang = lang if lang in ("en", "fr", "de", "it") else detect_lang(text)
+    contacts = extract_contacts(html, text, item.get("final_url") or item["url"], verified_at)
+    for pi in find_pis(text):
+        last = strip_accents(pi.split()[-1]).lower()
+        if not any(c.get("name") and last in strip_accents(c["name"]).lower() for c in contacts):
+            contacts.append({"name": pi, "role": "Responsable du projet / PI (cité dans l'annonce, e-mail non publié)",
+                             "email": None, "phone": None, "linkedin": None, "institutional_page": None, "lab_page": None,
+                             "source_url": item.get("final_url") or item["url"], "verified_at": verified_at,
+                             "verified": True, "verification": "Nom cité dans l'annonce officielle"})
+    apply_url = item.get("apply_url") or (jl.get("url") if isinstance(jl.get("url"), str) else None)
+    if not apply_url:
+        m = re.search(r"https?://[^\s\"'<>]*(?:apply|bewerb|postuler|application|candidat)[^\s\"'<>]*", html or text, re.I)
+        apply_url = m.group(0) if m else None
+    date_pub = iso(item.get("date_published")) or iso(jl.get("datePosted"))
+    if not date_pub:
+        m = re.search(r"(?:published|publié|publiée le|date de publication|mise en ligne|online since|date of publication)\s*:?\s*([^\n]{6,30})", text, re.I)
+        if m:
+            from .extract import find_dates
+            ds = find_dates(m.group(1))
+            if ds:
+                date_pub = ds[0][1].isoformat()
+    rel = immuno_relevance(title, text)
+    return {
+        "title": title, "domains": rel["domains"], "relevance": rel,
+        "description": (secs.get("intro") or text[:1500])[:2500],
+        "missions": (secs.get("missions") or "")[:2500] or None,
+        "requirements": (secs.get("requirements") or "")[:2500] or extract_degree(text),
+        "degree": extract_degree(text), "experience": exp, "experience_level": level,
+        "languages": extract_languages(text), "contract_type": contract, "duration": extract_duration(text),
+        "funded": funded, "funding": funding, "date_published": date_pub, "deadline": deadline,
+        "deadline_note": deadline_note, "start_date": start, "url": item.get("final_url") or item["url"],
+        "apply_url": apply_url, "contacts": contacts, "lang": lang, "text_original": text[:12000], "kind": "offre",
+    }
+
+
+def build_offer_fr(item, src, verified_at, title, org, loc_txt, text, html, jl) -> dict:
+    o = _common_fields(item, verified_at, title, text, html, jl)
+    inst, inst_city, ila, iln = normalize_institution_fr(src.get("institution", ""), org, title, text[:3000])
+    if not inst and org:
+        inst = org
+    geo = locate_fr(loc_txt) if loc_txt.strip() else {"city": None}
+    if geo.get("city") is None:
+        geo = locate_fr("", title, text[:2500])
+    if geo.get("city") is None and inst_city:
+        geo = locate_fr(inst_city)
+    lat, lng = geo.get("lat"), geo.get("lng")
+    if ila and inst_city and geo.get("city") and strip_accents(geo["city"]).lower().startswith(strip_accents(inst_city)[:4].lower()):
+        lat, lng = ila, iln
+    fr = extract_fr_fields(text)
+    funded = o["funded"]
+    if fr.get("funding_status") == "financé" and funded is None:
+        funded = True
+    for k in ("thesis_director", "thesis_codirector"):
+        n = fr.get(k)
+        if n and not any(c.get("name") and strip_accents(n.split()[-1]).lower() in strip_accents(c["name"]).lower() for c in o["contacts"]):
+            o["contacts"].append({"name": n, "role": "Directeur·rice de thèse (cité dans l'annonce)" if k == "thesis_director" else "Codirecteur·rice de thèse (cité dans l'annonce)",
+                                  "email": None, "phone": None, "linkedin": None, "institutional_page": None, "lab_page": None,
+                                  "source_url": o["url"], "verified_at": verified_at, "verified": True,
+                                  "verification": "Nom cité dans l'annonce officielle"})
+    o.update({
+        "institution": inst or "Non disponible",
+        "lab": item.get("lab") or find_lab(text) or fr.get("unit_code"),
+        "city": geo.get("city"), "department": geo.get("department"), "dept_code": geo.get("dept_code"),
+        "region": geo.get("region"), "canton": None, "canton_name": None, "lat": lat, "lng": lng,
+        "salary": extract_salary(text, "EUR"), "currency": "EUR", "country": "fr",
+        "in_country": geo.get("in_country"), "funded": funded,
+        "doctoral_school": fr.get("doctoral_school"), "unit_code": fr.get("unit_code"),
+        "thesis_director": fr.get("thesis_director"), "thesis_codirector": fr.get("thesis_codirector"),
+        "funding_types": fr.get("funding_types", []), "funding_status": fr.get("funding_status"),
+        "documents": fr.get("documents"), "admission": fr.get("admission"),
+        "cifre": "Thèse CIFRE" in fr.get("funding_types", []),
+    })
     return o
 
 
@@ -453,13 +562,26 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
         reject(con, item, f"hors immunologie (score {rel['points']}/40)", src["id"])
         return None
     o = build_offer(item, src, ts)
-    blob = " ".join([o.get("city") or "", item.get("city") or "", str(item.get("country") or "")])
-    if o["swiss"] is not True and (NON_SWISS.search(strip_accents(blob)) or (item.get("country") and item["country"] != "Switzerland")):
-        reject(con, item, "hors de Suisse", src["id"])
-        return None
-    if NON_SWISS.search(strip_accents(item.get("city") or "")) and not o.get("canton"):
-        reject(con, item, "hors de Suisse", src["id"])
-        return None
+    if CTX["cc"] == "fr":
+        # France : on écarte les offres situées ailleurs (le tableau de la SFI publie aussi le Québec, la Belgique…)
+        head = strip_accents(" ".join([item.get("city") or "", str(item.get("country") or ""), title, (item.get("text") or "")[:1500]]))
+        if item.get("country") and item["country"] != "France":
+            reject(con, item, "hors de France", src["id"])
+            return None
+        if not o.get("city") and NON_FR.search(head):
+            reject(con, item, "hors de France", src["id"])
+            return None
+        if not o.get("city") and o.get("in_country") is not True:
+            reject(con, item, "localisation en France non confirmée", src["id"])
+            return None
+    else:
+        blob = " ".join([o.get("city") or "", item.get("city") or "", str(item.get("country") or "")])
+        if o["swiss"] is not True and (NON_SWISS.search(strip_accents(blob)) or (item.get("country") and item["country"] != "Switzerland")):
+            reject(con, item, "hors de Suisse", src["id"])
+            return None
+        if NON_SWISS.search(strip_accents(item.get("city") or "")) and not o.get("canton"):
+            reject(con, item, "hors de Suisse", src["id"])
+            return None
     oid, is_new = store.upsert(o, src["id"], ts)
     store.add_source(oid, src["id"], url, ts)
     stats["candidates"] += 1
@@ -501,7 +623,7 @@ def reverify(http, con, store: Store, seen: set, run_id, ts, healthy: set | None
             code = None
             con.execute("INSERT INTO errors(run_id,ts,source_id,url,message) VALUES(?,?,?,?,?)",
                         (run_id, now_iso(), "verification", o["url"], repr(e)[:300]))
-        if code in (404, 410) or (code == 200 and re.search(r"(no longer available|nicht mehr verf|plus disponible|expired|abgelaufen|n'est plus|position has been filled|stelle ist besetzt)", r.text[:20000], re.I)):
+        if code in (404, 410) or (code == 200 and ("offre-depubliee" in r.url or re.search(r"(no longer available|nicht mehr verf|plus disponible|expired|abgelaufen|n'est plus|position has been filled|stelle ist besetzt|a été dépubliée|offre (est )?(close|clôturée|pourvue)|cette offre n'est plus)", r.text[:20000], re.I))):
             row["fail_count"] = (row.get("fail_count") or 0) + 1
             if row["fail_count"] >= 2 or o.get("primary_source") == "manuel":
                 store.set_status(oid, "closed", f"Annonce retirée de la source (HTTP {code})")
@@ -527,9 +649,9 @@ def reverify(http, con, store: Store, seen: set, run_id, ts, healthy: set | None
 # ---------------------------------------------------------------- offres ajoutées manuellement (recherche web)
 
 def manual_items() -> list[dict]:
-    if not MANUAL_PATH.exists():
+    if not manual_path().exists():
         return []
-    return json.loads(MANUAL_PATH.read_text(encoding="utf-8"))
+    return json.loads(manual_path().read_text(encoding="utf-8"))
 
 
 def process_manual(http, con, store, run_id, ts, seen, stats):
@@ -651,7 +773,8 @@ def make_notifications(con, store: Store, threshold: int):
 
 # ---------------------------------------------------------------- exécution
 
-def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bool = True, threshold: int = 50) -> dict:
+def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bool = True, threshold: int = 50, country: str = "ch") -> dict:
+    CTX["cc"] = country
     con = db()
     http = Http()
     ts = now_iso()
@@ -662,7 +785,7 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
     seen: set[str] = set()
     healthy: set[str] = {"manuel"}  # sources ayant réellement renvoyé des annonces lors de ce passage
     totals = {"sources_ok": 0, "sources_ko": 0, "items": 0, "candidates": 0, "new": 0}
-    for src in SOURCES:
+    for src in sources_for(country):
         if only and src["id"] not in only:
             continue
         t0 = time.time()
@@ -734,11 +857,11 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
     con.commit()
     from .export import export_all
 
-    export_all(con)
+    export_all(con, country)
     try:
         from .notify import dispatch
 
-        dispatch(con)
+        dispatch(con, country)
     except Exception as e:
         log.warning("Notifications : %r", e)
     con.close()

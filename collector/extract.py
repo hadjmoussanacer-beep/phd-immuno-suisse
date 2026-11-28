@@ -238,11 +238,21 @@ def _num(s: str | None) -> float | None:
         return None
 
 
-def extract_salary(text: str) -> dict | None:
-    for m in SAL_RE.finditer(text):
-        a = _num(m.group(1) or m.group(3))
-        b = _num(m.group(2))
+SAL_RE_EUR = re.compile(
+    r"(?:€|EUR|euros?)\s*([0-9][0-9'’ ,.]{2,9})(?:\s*(?:-|–|to|à|a)\s*(?:€\s*)?([0-9][0-9'’ ,.]{2,9}))?"
+    r"|([0-9][0-9'’  ,.]{2,9})\s*(?:€|EUR\b|euros?\b)",
+    re.I,
+)
+
+
+def extract_salary(text: str, currency: str = "CHF") -> dict | None:
+    rx = SAL_RE_EUR if currency == "EUR" else SAL_RE
+    for m in rx.finditer(text):
+        a = _num((m.group(1) or m.group(3) or "").replace(" ", ""))
+        b = _num((m.group(2) or "").replace(" ", "")) if m.group(2) else None
         if not a:
+            continue
+        if currency == "EUR" and a < 1000:
             continue
         ctx = strip_accents(text[max(0, m.start() - 120): m.end() + 80]).lower()
         if not re.search(r"salar|lohn|gehalt|remuner|traitement|stipend|stipendio|paid|vergut|income|per (year|annum|month)|brutto|gross|brut", ctx):
@@ -262,10 +272,55 @@ def extract_salary(text: str) -> dict | None:
         snippet = clean_ws(text[max(0, m.start() - 60): m.end() + 40])
         if period == "an":
             return {"annual_min": lo, "annual_max": hi, "monthly_min": round(lo / 12), "monthly_max": round(hi / 12),
-                    "monthly_computed": True, "text": snippet}
+                    "monthly_computed": True, "text": snippet, "currency": currency}
         return {"monthly_min": lo, "monthly_max": hi, "annual_min": lo * 12, "annual_max": hi * 12,
-                "annual_computed": True, "text": snippet}
+                "annual_computed": True, "text": snippet, "currency": currency}
     return None
+
+
+# ---------------------------------------------------------------- champs propres aux thèses françaises
+
+_NAME = r"((?:Pr\.?|Prof\.?|Professeur[e]?|Dr\.?|Docteur|M\.|Mme)?\s*[A-ZÉÈÀ][\w\-’']+(?:\s+[A-ZÉÈÀ][\w\-’']+){1,2})"
+
+
+def extract_fr_fields(text: str) -> dict:
+    """Champs spécifiques aux offres françaises, uniquement s'ils figurent dans le texte."""
+    low = strip_accents(text)
+    out: dict = {}
+    m = re.search(r"(?:ecole doctorale|doctoral school|\bED\b)\s*(?:n[°o]\s*)?:?\s*(\d{2,3})\b(?:\s*[-–:]?\s*([A-Z][\w\- ]{2,60}))?", low, re.I)
+    if m:
+        out["doctoral_school"] = clean_ws(text[m.start(): m.end()])[:120]
+    m = re.search(r"\b(UMR[ -]?S?|UMR-S|UPR|UAR|ERL|U|INSERM U)\s?-?(\d{3,4})\b", text)
+    if m:
+        out["unit_code"] = clean_ws(m.group(0))
+    m = re.search(r"(?:directeur|directrice|direction)\s+de\s+these\s*(?:\(\w+\))?\s*:?\s*" + _NAME, low, re.I)
+    if m:
+        out["thesis_director"] = clean_ws(text[m.start(1): m.end(1)])
+    m = re.search(r"(?:co-?directeur|co-?directrice|co-?direction|co-?encadr\w*)\s*(?:de\s+these)?\s*:?\s*" + _NAME, low, re.I)
+    if m:
+        out["thesis_codirector"] = clean_ws(text[m.start(1): m.end(1)])
+    types = []
+    for lab, pat in [("Contrat doctoral public", r"contrat doctoral|doctoral contract|cdd doctorant"),
+                     ("Thèse CIFRE", r"\bcifre\b"), ("Financement ANR", r"\banr\b|agence nationale de la recherche"),
+                     ("Financement européen", r"\berc\b|horizon europe|marie (sk|curie)|msca|european research council|union europeenne|eu-funded"),
+                     ("Financement industriel", r"financement industriel|industrial (funding|partner)|cifre|entreprise partenaire"),
+                     ("Fondation / association", r"fondation pour la recherche medicale|\bfrm\b|ligue contre le cancer|arc foundation|fondation arc|anrs")]:
+        if re.search(pat, low, re.I) and lab not in types:
+            types.append(lab)
+    out["funding_types"] = types
+    if re.search(r"(financement a obtenir|sous reserve (de|d'obtention du) financement|concours de l'ecole doctorale|candidature au concours|funding (is )?not (yet )?(secured|guaranteed)|subject to funding)", low, re.I):
+        out["funding_status"] = "à obtenir"
+    elif types or re.search(r"(finance|funded|financement (assure|acquis|obtenu))", low, re.I):
+        out["funding_status"] = "financé"
+    else:
+        out["funding_status"] = "non précisé"
+    m = re.search(r"(?:documents?|pieces?|dossier)\s+(?:a fournir|requis|de candidature|demandes?|necessaires)\s*:?(.{20,400})", low, re.I | re.S)
+    if m:
+        out["documents"] = clean_ws(text[m.start(1): m.start(1) + 400]).split("\n\n")[0][:400]
+    m = re.search(r"(?:conditions d'admission|profil (recherche|du candidat)|candidate profile|admission requirements)\s*:?(.{20,400})", low, re.I | re.S)
+    if m:
+        out["admission"] = clean_ws(text[m.start(2) if m.lastindex and m.lastindex >= 2 else m.start(1): m.end()])[:400]
+    return out
 
 
 NUMWORD = {"two": 2, "three": 3, "four": 4, "five": 5, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5,

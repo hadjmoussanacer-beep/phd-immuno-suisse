@@ -31,6 +31,21 @@ CONFIG_PATH = ROOT / "config.json"
 for d in (DATA, WEB_DATA, LOGS):
     d.mkdir(parents=True, exist_ok=True)
 
+COUNTRIES = ("ch", "fr")
+COUNTRY_NAMES = {"ch": "Suisse", "fr": "France"}
+CURRENCY = {"ch": "CHF", "fr": "EUR"}
+
+
+def db_path(cc: str = "ch") -> Path:
+    """Une base par pays : une panne côté France n'affecte pas la Suisse, et inversement."""
+    return DATA / ("phd_immuno.sqlite" if cc == "ch" else f"phd_immuno_{cc}.sqlite")
+
+
+def web_data(cc: str) -> Path:
+    p = WEB_DATA / cc
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
 os.environ.setdefault("ARGOS_PACKAGES_DIR", str(DATA / "argos-packages"))
 os.environ.setdefault("XDG_DATA_HOME", str(DATA / "xdg"))
 os.environ.setdefault("XDG_CACHE_HOME", str(DATA / "xdg-cache"))

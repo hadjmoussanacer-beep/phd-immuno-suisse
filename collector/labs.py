@@ -113,22 +113,37 @@ def _page_contacts(http: Http, url: str, pi: str, ts: str) -> tuple[bool, list[d
     return pi_found, contacts[:5], None, heading
 
 
-def verify_labs():
-    from .pipeline import db
+def seed_path(cc: str = "ch"):
+    return ROOT / "collector" / ("labs_seed.json" if cc == "ch" else f"labs_seed_{cc}.json")
 
-    if not SEED.exists():
+
+def verify_labs(cc: str = "ch"):
+    from .pipeline import CTX, db
+
+    CTX["cc"] = cc
+    seed_file = seed_path(cc)
+    if not seed_file.exists():
         return
-    seed = json.loads(SEED.read_text(encoding="utf-8"))
-    con = db()
+    seed = json.loads(seed_file.read_text(encoding="utf-8"))
+    con = db(cc)
     http = Http()
     ts = now_iso()
     ok = 0
     for L in seed:
         lab = dict(L)
-        inst, city, la, ln = normalize_institution(L.get("institution", ""))
-        geo = locate(L.get("city") or city)
-        lab.update({"institution": inst or L.get("institution"), "city": geo["city"], "canton": geo["canton"],
-                    "canton_name": geo["canton_name"], "lat": L.get("lat") or la or geo["lat"], "lng": L.get("lng") or ln or geo["lng"]})
+        if cc == "fr":
+            from .geo_fr import locate_fr, normalize_institution_fr
+            inst, city, la, ln = normalize_institution_fr(L.get("institution", ""))
+            geo = locate_fr(L.get("city") or city or "")
+            lab.update({"institution": L.get("institution") or inst, "city": geo.get("city") or L.get("city"),
+                        "department": geo.get("department"), "dept_code": geo.get("dept_code"), "region": geo.get("region"),
+                        "canton": None, "canton_name": None,
+                        "lat": L.get("lat") or la or geo.get("lat"), "lng": L.get("lng") or ln or geo.get("lng")})
+        else:
+            inst, city, la, ln = normalize_institution(L.get("institution", ""))
+            geo = locate(L.get("city") or city)
+            lab.update({"institution": inst or L.get("institution"), "city": geo["city"], "canton": geo["canton"],
+                        "canton_name": geo["canton_name"], "lat": L.get("lat") or la or geo["lat"], "lng": L.get("lng") or ln or geo["lng"]})
         contacts, errs, found_any = [], [], False
         lab["pi"] = L.get("pi")
         for u in [L.get("url"), L.get("pi_page")]:

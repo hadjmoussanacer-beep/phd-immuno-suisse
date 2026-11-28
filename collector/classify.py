@@ -9,19 +9,22 @@ from .extract import strip_accents
 
 PHD_RE = re.compile(
     r"(\bph\.?\s?d\b|\bphd\b|(?<![a-z-])doctoral|doctorant|doctorante|doktorand|doktorat|doktorierende|dottorand|dottorato|"
-    r"doctorate|md[- /]?ph\.?d|predoc|assistant[\w·\-]*\s+doctorant|assistant-e doctorant|assistant\(e\) doctorant)",
+    r"doctorate|md[- /]?ph\.?d|predoc|assistant[\w·\-]*\s+doctorant|assistant-e doctorant|assistant\(e\) doctorant|"
+    r"(?<![a-z-])doctorat\b|\bthese\b|\bthesis\b|contrat doctoral|\bcifre\b)",
     re.I,
 )
 STRONG_PHD = re.compile(
     r"(ph\.?\s?d\.?[- ]?(student|candidate|position|researcher|fellow|project|studentship|stelle|opportunit|positions)|(?<![a-z-])doctoral (student|candidate|position|researcher|assistant|fellow)|"
-    r"doktorand|doctorant|dottorand|(?<![a-z-])doctoral/postdoctoral|phd/postdoc|phd or postdoc|md[- /]?phd|phd program)",
+    r"doktorand|(?<![a-z-])doctorant|dottorand|(?<![a-z-])doctoral/postdoctoral|phd/postdoc|phd or postdoc|md[- /]?phd|phd program|"
+    r"offre de these|sujet de these|\bthese\b|contrat doctoral|(?<![a-z-])doctorat\b)",
     re.I,
 )
 NOT_PHD_TITLE = re.compile(
     r"(post[- ]?doc|postdoctoral|post-doctoral|oberassist|professor|professur|professeur|tenure|technician|technicien|"
     r"laborant|scientist|engineer|ingenieur|manager|lecturer|intern\b|internship|praktik|stage\b|stagiaire|"
     r"assistant professor|research associate|senior|head of|director|leiter|chef de|bioinformatician|study nurse|"
-    r"master thesis|masterarbeit|travail de master|bachelor)",
+    r"master thesis|masterarbeit|travail de master|bachelor|alternance|apprenti|stage de master|stage m2|"
+    r"charge de recherche|maitre de conferences|praticien|\binterne\b)",
     re.I,
 )
 
@@ -51,6 +54,8 @@ CORE = [
     r"microglia", r"allerg", r"car[- ]?t\b", r"neutrophil", r"\bmhc\b", r"antigen", r"\bnk cell", r"interferon",
     r"thymus", r"thymic", r"germinal cent", r"plasma cell", r"monocyt", r"mast cell", r"innate", r"adaptive immun",
     r"host defen", r"atopic", r"asthma", r"lymph node", r"tolerance", r"immunotherap", r"checkpoint",
+    r"lymphocytes? [tb]\b", r"cellules? (t|b|nk|dendritiques|presentatrices)\b", r"auto-immun", r"immunite",
+    r"reponse immun", r"cellules? myeloides?", r"inflammasome",
 ]
 INFECT = [
     r"infect", r"pathogen", r"\bviral", r"\bvirus", r"virolog", r"bacteri", r"parasit", r"malaria", r"tubercul",

@@ -117,7 +117,7 @@ def sync_offers_supabase(con):
     return True
 
 
-def dispatch(con):
+def dispatch(con, cc: str = "ch"):
     try:
         sync_offers_supabase(con)
     except Exception as e:
