@@ -1,15 +1,17 @@
+import { Flag } from "../components/Flag";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { useLabs, useOffers } from "../lib/data";
 import { Tabs } from "../components/ui";
+import { COUNTRY, type CC } from "../lib/country";
 
 function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
 
-export default function MapPage({ version }: { version: number }) {
-  const { data: offers } = useOffers(version);
-  const { data: labs } = useLabs(version);
+export default function MapPage({ cc, version }: { cc: CC; version: number }) {
+  const { data: offers } = useOffers(cc, version);
+  const { data: labs } = useLabs(cc, version);
   const [layer, setLayer] = useState<"tout" | "offres" | "labos">("tout");
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -17,7 +19,7 @@ export default function MapPage({ version }: { version: number }) {
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView([46.8, 8.2], 8);
+    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView(COUNTRY[cc].center, COUNTRY[cc].zoom);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>',
@@ -34,14 +36,14 @@ export default function MapPage({ version }: { version: number }) {
       for (const o of offers || []) {
         if (o.lat == null || o.lng == null || !(o.status === "active" || o.status === "uncertain")) continue;
         const p = byPlace.get(k(o.lat, o.lng)) || { lat: o.lat, lng: o.lng, items: [], labs: [] };
-        p.items.push(`<li><a href="#/offre/${o.id}"><b>${esc(o.title_fr || o.title)}</b></a><br><span>${esc(o.institution)} · score ${o.score.total}</span></li>`);
+        p.items.push(`<li><a href="#/${cc}/offre/${o.id}"><b>${esc(o.title_fr || o.title)}</b></a><br><span>${esc(o.institution)} · score ${o.score.total}</span></li>`);
         byPlace.set(k(o.lat, o.lng), p);
       }
     if (layer !== "offres")
       for (const l of labs || []) {
         if (l.lat == null || l.lng == null) continue;
         const p = byPlace.get(k(l.lat, l.lng)) || { lat: l.lat, lng: l.lng, items: [], labs: [] };
-        p.labs.push(`<li><a href="#/laboratoire/${l.id}">${esc(l.name)}</a>${l.pi ? ` — ${esc(l.pi)}` : ""}</li>`);
+        p.labs.push(`<li><a href="#/${cc}/laboratoire/${l.id}">${esc(l.name)}</a>${l.pi ? ` — ${esc(l.pi)}` : ""}</li>`);
         byPlace.set(k(l.lat, l.lng), p);
       }
     for (const [key, p] of byPlace) {
@@ -71,7 +73,7 @@ export default function MapPage({ version }: { version: number }) {
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Carte des offres et laboratoires</h1>
+          <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Carte – {COUNTRY[cc].name}</h1>
           <p className="text-sm muted">Position du campus / de l'établissement (approximative). Fond de carte © OpenStreetMap.</p>
         </div>
         <Tabs value={layer} onChange={setLayer} items={[{ v: "tout", label: "Tout" }, { v: "offres", label: "Offres" }, { v: "labos", label: "Laboratoires" }]} />

@@ -46,7 +46,9 @@ jobs:
           mkdir -p data
           if git ls-remote --exit-code origin data >/dev/null 2>&1; then
             git fetch --depth=1 origin data
-            git show origin/data:phd_immuno.sqlite > data/phd_immuno.sqlite || true
+            for f in phd_immuno.sqlite phd_immuno_fr.sqlite; do
+              git show origin/data:$f > data/$f 2>/dev/null || rm -f data/$f
+            done
           fi
           ls -la data
 
@@ -72,8 +74,13 @@ jobs:
             .venv/bin/pip install -r requirements.txt
           fi
 
-      - name: Collecte, vérification, traduction, notifications
-        run: .venv/bin/python -m collector.run --trigger "github-actions (${{ github.event_name }})"
+      - name: Collecte Suisse (indépendante)
+        continue-on-error: true
+        run: .venv/bin/python -m collector.run --country ch --trigger "github-actions (${{ github.event_name }})"
+
+      - name: Collecte France (indépendante)
+        continue-on-error: true
+        run: .venv/bin/python -m collector.run --country fr --trigger "github-actions (${{ github.event_name }})"
 
       - name: Tests
         run: .venv/bin/python -m pytest -q tests
@@ -122,13 +129,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          [ -f data/phd_immuno.sqlite ] || exit 0
+          ls data/*.sqlite >/dev/null 2>&1 || exit 0
           tmp=$(mktemp -d)
-          cp data/phd_immuno.sqlite "$tmp/"
+          cp data/*.sqlite "$tmp/"
           cd "$tmp"
           git init -q -b data
           git config user.name "collecte-bot"
           git config user.email "collecte-bot@users.noreply.github.com"
-          git add phd_immuno.sqlite
-          git commit -qm "Base de données – $(date -u +%Y-%m-%dT%H:%MZ)"
+          git add *.sqlite
+          git commit -qm "Bases de données (Suisse, France) – $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data:data

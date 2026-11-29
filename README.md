@@ -1,4 +1,12 @@
-# PhD Immuno Suisse — veille des doctorats en immunologie en Suisse
+# PhD Immuno Europe — veille des doctorats en immunologie (Suisse et France)
+
+Site en ligne : **https://hadjmoussanacer-beep.github.io/phd-immuno-suisse/** (adresse conservée pour ne pas casser l'application installée).
+
+Deux **espaces strictement séparés** — 🇨🇭 Suisse (accents rouges, CHF, cantons) et 🇫🇷 France (accents bleus, euros, régions et
+départements) — avec pour chacun : tableau de bord, offres classées par catégorie (ouvertes, prochaines ouvertures,
+programmes doctoraux, bourses et financements, à confirmer, archives), nouveautés, laboratoires, carte, statistiques,
+suivi des candidatures et sources. Seule la page d'accueil permet une recherche simultanée, dont les résultats restent
+présentés pays par pays. Collectes, bases, verrous, exports et notifications sont indépendants par pays.
 
 Plateforme de veille **automatisée** des offres de doctorat (PhD, doctorant·e, Doktorand·in, dottorando·a) en immunologie
 et domaines voisins (immuno-oncologie, infection, vaccinologie, auto-immunité, neuro-immunologie, allergie…) en Suisse :
@@ -13,7 +21,8 @@ annuaire des laboratoires, suivi des candidatures, notifications, application mo
 | Action | Comment |
 |---|---|
 | Ouvrir le site en local | double-clic sur **`Lancer_PhD_Immuno.bat`** → http://localhost:8787/ |
-| Actualiser immédiatement | bouton **« Actualiser maintenant »** du site, ou `Actualiser_maintenant.bat` |
+| Actualiser immédiatement | bouton **« Actualiser »** du site, ou `Actualiser_maintenant.bat` (les deux pays) |
+| Un seul pays | `.venv\Scripts\python -m collector.run --country fr` (ou `ch`) |
 | Activer la collecte horaire + démarrage avec Windows | `powershell -ExecutionPolicy Bypass -File scripts\Installer_Taches_Windows.ps1` |
 | Désactiver | `powershell -ExecutionPolicy Bypass -File scripts\Desinstaller_Taches_Windows.ps1` |
 | Accès depuis le téléphone sur le Wi-Fi | `.venv\Scripts\python server.py --lan` puis http://<IP-du-PC>:8787/ |
@@ -26,7 +35,10 @@ Réinstallation complète (nouvelle machine) : `powershell -ExecutionPolicy Bypa
 
 ```
 collector/            Collecte Python (requests + BeautifulSoup, API JSON publiques), SQLite, traduction, notifications
-  sources.py          Registre des 18 sources surveillées + 13 sources documentées non collectables
+  sources.py          Suisse : 18 sources surveillées + 13 sources documentées non collectables
+  sources_fr.py       France : 11 sources surveillées + 12 sources documentées non collectables (ADUM, ABG, ANRT…)
+  geo_fr.py           Régions, départements, villes et établissements français
+  manual_offers_fr.json, labs_seed_fr.json   Appels/financements et annuaire des équipes françaises
   pipeline.py         Filtrage PhD/postdoc, pertinence, Suisse, dédoublonnage, historique, expiration, archivage
   extract.py          Extraction (dates FR/EN/DE/IT, salaires CHF, durée, langues, contacts littéraux)
   classify.py         Doctorat vs postdoc, score immunologie, domaines, géolocalisation (canton, coordonnées)
@@ -41,7 +53,7 @@ server.py             Serveur local (site + /api/refresh + /api/status)
 .github/workflows/    Collecte horaire + publication GitHub Pages (mode en ligne)
 supabase/             Schéma (RLS) + fonction « refresh » (mode en ligne)
 tests/                Tests unitaires (pytest) et de bout en bout (Playwright, ordinateur/mobile/tablette)
-data/                 Base SQLite (offres, historique, sources, erreurs, traductions, notifications, labos)
+data/                 Une base SQLite par pays : phd_immuno.sqlite (Suisse), phd_immuno_fr.sqlite (France)
 ```
 
 Choix techniques : **Vite + React** plutôt que Next.js car le site est entièrement statique (données JSON régénérées à

@@ -1,18 +1,20 @@
+import { Flag } from "../components/Flag";
 import { useMeta, useSources } from "../lib/data";
 import { ago, fmtDate } from "../lib/format";
 import { Icon, Section } from "../components/ui";
 import { RefreshButton } from "../components/Layout";
+import { COUNTRY, type CC } from "../lib/country";
 
-export default function Sources({ version, onRefreshed }: { version: number; onRefreshed: () => void }) {
-  const { data: s } = useSources(version);
-  const { data: meta } = useMeta(version);
+export default function Sources({ cc, version, onRefreshed }: { cc: CC; version: number; onRefreshed: () => void }) {
+  const { data: s } = useSources(cc, version);
+  const { data: meta } = useMeta(cc, version);
   if (!s) return <p className="muted">Chargement…</p>;
   const ok = s.monitored.filter((m) => m.ok).length;
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Sources & collecte automatique</h1>
+          <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Sources & collecte – {COUNTRY[cc].name}</h1>
           <p className="text-sm muted">
             {s.monitored.length} sources surveillées ({ok} consultées avec succès lors du dernier passage) · collecte toutes les heures · dernière exécution {fmtDate(meta?.last_run?.finished, true)}.
           </p>

@@ -12,8 +12,17 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
       "Type": o.kind === "programme" ? "Programme doctoral" : "Offre",
       "Établissement": o.institution,
       "Laboratoire": o.lab || ND,
+      "Pays": o.country === "fr" ? "France" : "Suisse",
       "Ville": o.city || ND,
-      "Canton": o.canton_name || ND,
+      "Canton / Région": (o.country === "fr" ? o.region : o.canton_name) || ND,
+      "Département": o.department || "",
+      "Catégorie": o.category || "",
+      "École doctorale": o.doctoral_school || "",
+      "Unité (UMR…)": o.unit_code || "",
+      "Directeur·rice de thèse": o.thesis_director || "",
+      "Codirecteur·rice": o.thesis_codirector || "",
+      "Type de financement": (o.funding_types || []).join(" ; "),
+      "CIFRE": o.cifre ? "oui" : "",
       "Domaines": o.domains.join(" ; "),
       "Score /100": o.score.total,
       "Statut": o.status,
@@ -24,7 +33,7 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
       "Durée": o.duration || ND,
       "Contrat": o.contract_type || ND,
       "Financement": o.funded === true ? "Oui" : o.funded === false ? "Non" : ND,
-      "Salaire annuel brut": o.salary?.annual_min ? `${o.salary.annual_min}–${o.salary.annual_max}` : ND,
+      "Salaire annuel brut": o.salary?.annual_min ? `${o.salary.annual_min}–${o.salary.annual_max} ${o.currency || "CHF"}` : ND,
       "Langues": o.languages.join(", ") || ND,
       "Contacts": c.map((x) => `${x.name || "?"} <${x.email || "e-mail non publié"}> (${x.role})`).join(" | ") || ND,
       "Lien annonce": o.url,
@@ -106,4 +115,16 @@ export async function exportXlsx(offers: Offer[], labs: Lab[], tracking: Record<
 
 export function exportBackup(tracking: Record<string, Tracking>) {
   download(`phd-immuno-sauvegarde-${stamp()}.json`, new Blob([JSON.stringify(tracking, null, 1)], { type: "application/json" }));
+}
+
+
+export async function exportXlsxCountries(offers: { ch: Offer[]; fr: Offer[] }, labs: { ch: Lab[]; fr: Lab[] }, tracking: Record<string, Tracking>) {
+  const XLSX = await import("xlsx");
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(offerRows(offers.ch, tracking)), "Suisse – offres");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(offerRows(offers.fr, tracking)), "France – offres");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contactRows(offers.ch, labs.ch)), "Suisse – contacts");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contactRows(offers.fr, labs.fr)), "France – contacts");
+  const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  download(`phd-immuno-europe-${stamp()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
 }

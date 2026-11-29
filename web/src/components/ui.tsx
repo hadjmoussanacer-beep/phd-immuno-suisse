@@ -87,7 +87,7 @@ export function DeadlineChip({ o }: { o: Offer }) {
   );
 }
 
-export function FavButton({ id, title, kind = "offer" }: { id: string; title?: string; kind?: "offer" | "lab" }) {
+export function FavButton({ id, title, kind = "offer", country }: { id: string; title?: string; kind?: "offer" | "lab"; country?: "ch" | "fr" }) {
   const { get, update } = useStore();
   const t = get(id);
   return (
@@ -96,7 +96,7 @@ export function FavButton({ id, title, kind = "offer" }: { id: string; title?: s
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        update(id, { favorite: !t.favorite, title, kind });
+        update(id, { favorite: !t.favorite, title, kind, ...(country ? { country } : {}) });
       }}
       aria-pressed={!!t.favorite}
       title={t.favorite ? "Retirer des favoris" : "Ajouter aux favoris"}

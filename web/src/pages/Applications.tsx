@@ -1,3 +1,4 @@
+import { Flag } from "../components/Flag";
 import { useMemo, useRef, useState } from "react";
 import { useArchive, useLabs, useOffers } from "../lib/data";
 import { fmtShort } from "../lib/format";
@@ -5,13 +6,14 @@ import { APP_STATUSES, needsFollowup, useStore } from "../lib/store";
 import { exportBackup, exportCsv, exportXlsx } from "../lib/exporter";
 import type { Tracking } from "../lib/types";
 import { Empty, Icon, Tabs } from "../components/ui";
+import { COUNTRY, type CC } from "../lib/country";
 
 const PIPE = ["intéressante", "à préparer", "contact sollicité", "candidature envoyée", "entretien", "réponse positive", "refus"] as const;
 
-export default function Applications({ version }: { version: number }) {
-  const { data: offers } = useOffers(version);
-  const { data: archive } = useArchive(version);
-  const { data: labs } = useLabs(version);
+export default function Applications({ cc, version }: { cc: CC; version: number }) {
+  const { data: offers } = useOffers(cc, version);
+  const { data: archive } = useArchive(cc, version);
+  const { data: labs } = useLabs(cc, version);
   const { tracking, replaceAll, update } = useStore();
   const [tab, setTab] = useState<"tout" | "favoris" | "relances" | "entretiens">("tout");
   const file = useRef<HTMLInputElement>(null);
@@ -19,13 +21,16 @@ export default function Applications({ version }: { version: number }) {
   const rows = useMemo(() => {
     const allOffers = [...(offers || []), ...(archive || [])];
     return Object.entries(tracking)
-      .filter(([, t]) => t.favorite || (t.status && t.status !== "aucun") || t.notes || t.applied_at || t.contacted_at)
+      .filter(([id, t]) => id !== "__prefs__" && (t.favorite || (t.status && t.status !== "aucun") || t.notes || t.applied_at || t.contacted_at))
       .map(([id, t]) => {
         const isLab = id.startsWith("lab:");
         const o = isLab ? null : allOffers.find((x) => x.id === id);
         const l = isLab ? (labs || []).find((x) => `lab:${x.id}` === id) : null;
-        return { id, t, title: o?.title_fr || o?.title || l?.name || t.title || id, sub: o ? `${o.institution}${o.deadline ? ` · limite ${fmtShort(o.deadline)}` : ""}` : l ? `Candidature spontanée · ${l.institution}` : "Offre archivée", href: isLab ? `#/laboratoire/${id.slice(4)}` : `#/offre/${id}`, closed: o ? !["active", "uncertain"].includes(o.status) : false };
+        const here = !!(o || l);
+        if (t.country ? t.country !== cc : !(here || cc === "ch")) return null;
+        return { id, t, title: o?.title_fr || o?.title || l?.name || t.title || id, sub: o ? `${o.institution}${o.deadline ? ` · limite ${fmtShort(o.deadline)}` : ""}` : l ? `Candidature spontanée · ${l.institution}` : "Offre archivée", href: isLab ? `#/${cc}/laboratoire/${id.slice(4)}` : `#/${cc}/offre/${id}`, closed: o ? !["active", "uncertain"].includes(o.status) : false };
       })
+      .filter((r): r is NonNullable<typeof r> => r !== null)
       .sort((a, b) => (b.t.updated_at || "").localeCompare(a.t.updated_at || ""));
   }, [tracking, offers, archive, labs]);
 
@@ -45,7 +50,7 @@ export default function Applications({ version }: { version: number }) {
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Mes candidatures</h1>
+          <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Mes candidatures – {COUNTRY[cc].name}</h1>
           <p className="text-sm muted">Favoris, contacts sollicités, candidatures envoyées, réponses, entretiens et relances.</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -34,7 +34,7 @@ export type Offer = {
   id: string;
   title: string;
   title_fr?: string | null;
-  kind: "offre" | "programme";
+  kind: "offre" | "programme" | "financement";
   institution: string;
   lab: string | null;
   city: string | null;
@@ -77,6 +77,21 @@ export type Offer = {
   sources: string[];
   lab_ids?: string[];
   manual_note?: string | null;
+  country: "ch" | "fr";
+  currency: "CHF" | "EUR";
+  category: "ouverte" | "prochaine" | "programme" | "financement" | "a_confirmer" | "archivee";
+  region?: string | null;
+  department?: string | null;
+  dept_code?: string | null;
+  doctoral_school?: string | null;
+  unit_code?: string | null;
+  thesis_director?: string | null;
+  thesis_codirector?: string | null;
+  funding_types?: string[];
+  funding_status?: string | null;
+  documents?: string | null;
+  admission?: string | null;
+  cifre?: boolean;
   // détail uniquement
   text_original?: string;
   text_fr?: string | null;
@@ -86,6 +101,9 @@ export type Offer = {
 
 export type Lab = {
   id: string;
+  country?: "ch" | "fr";
+  region?: string | null;
+  dept_name?: string | null;
   name: string;
   pi: string | null;
   institution: string;
@@ -106,6 +124,8 @@ export type Lab = {
 };
 
 export type Meta = {
+  country?: string;
+  categories?: Record<string, number>;
   generated: string;
   last_run: { started: string; finished: string; trigger: string; stats: Record<string, number> } | null;
   counts: Record<string, number>;
@@ -122,7 +142,7 @@ export type SourceInfo = {
   runs: { id: number; started: string; finished: string | null; trigger: string; stats: Record<string, number> }[];
 };
 
-export type Notice = { id: string; ts: string; type: "new" | "deadline"; offer_id: string; title: string; body: string; score: number };
+export type Notice = { country?: "ch" | "fr"; id: string; ts: string; type: "new" | "deadline"; offer_id: string; title: string; body: string; score: number };
 
 export type AppStatus = "aucun" | "intéressante" | "à préparer" | "contact sollicité" | "candidature envoyée" | "entretien" | "réponse positive" | "refus" | "abandon";
 
@@ -137,6 +157,11 @@ export type Tracking = {
   interviews?: { date: string; note: string }[];
   followup_at?: string | null;
   updated_at?: string;
-  kind?: "offer" | "lab";
+  kind?: "offer" | "lab" | "prefs";
   title?: string;
+  country?: "ch" | "fr";
+  // préférences (ligne « __prefs__ ») : pays et régions/cantons suivis pour les alertes
+  countries?: ("ch" | "fr")[];
+  regions?: { ch?: string[]; fr?: string[] };
+  min_score?: number;
 };

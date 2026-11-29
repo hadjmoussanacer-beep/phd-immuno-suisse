@@ -1,10 +1,12 @@
+import { Flag } from "../components/Flag";
 import { useMemo, useState } from "react";
 import { useOffers } from "../lib/data";
 import { OfferCard } from "../components/OfferCard";
 import { Empty, Tabs } from "../components/ui";
+import { COUNTRY, type CC } from "../lib/country";
 
-export default function News({ version }: { version: number }) {
-  const { data: offers } = useOffers(version);
+export default function News({ cc, version }: { cc: CC; version: number }) {
+  const { data: offers } = useOffers(cc, version);
   const [win, setWin] = useState<"1" | "7" | "30">("7");
   const by = useMemo(() => {
     const now = Date.now();
@@ -15,7 +17,7 @@ export default function News({ version }: { version: number }) {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Nouveautés</h1>
+        <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Nouveautés – {COUNTRY[cc].name}</h1>
         <p className="text-sm muted">Offres détectées par la veille automatique (date de première détection). Le badge « Nouvelle offre » reste affiché 7 jours.</p>
       </div>
       <Tabs value={win} onChange={setWin} items={[{ v: "1", label: "24 heures", count: by["1"].length }, { v: "7", label: "7 jours", count: by["7"].length }, { v: "30", label: "30 jours", count: by["30"].length }]} />

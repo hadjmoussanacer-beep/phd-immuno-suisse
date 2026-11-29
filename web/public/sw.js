@@ -1,5 +1,5 @@
-/* Service worker PhD Immuno Suisse : hors-ligne + notifications push. */
-const VERSION = "v2";
+/* Service worker PhD Immuno Europe : hors-ligne + notifications push. */
+const VERSION = "v3";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 

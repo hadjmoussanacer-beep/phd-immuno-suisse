@@ -136,7 +136,7 @@ def verify_labs(cc: str = "ch"):
             inst, city, la, ln = normalize_institution_fr(L.get("institution", ""))
             geo = locate_fr(L.get("city") or city or "")
             lab.update({"institution": L.get("institution") or inst, "city": geo.get("city") or L.get("city"),
-                        "department": geo.get("department"), "dept_code": geo.get("dept_code"), "region": geo.get("region"),
+                        "dept_name": geo.get("department"), "dept_code": geo.get("dept_code"), "region": geo.get("region"),
                         "canton": None, "canton_name": None,
                         "lat": L.get("lat") or la or geo.get("lat"), "lng": L.get("lng") or ln or geo.get("lng")})
         else:

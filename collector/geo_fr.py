@@ -150,11 +150,28 @@ NON_FR = re.compile(
 )
 
 
+# codes d'unités -> établissement (prioritaires : plus fiables qu'un nom cité au détour du texte)
+UNIT_CODES = {
+    "5089": "ipbs", "3572": "i2ct", "7280": "ciml", "1104": "ciml", "8104": "institut cochin", "1016": "institut cochin",
+    "932": "institut curie", "1015": "gustave roussy", "1356": "gustave roussy", "9004": "irim", "1111": "ciri",
+    "5308": "ciri", "1291": "infinity", "1037": "crct", "1064": "cr2ti", "1065": "c3m", "7276": "cribl", "1262": "cribl",
+    "1163": "institut imagine", "1151": "necker enfants malades", "5164": "immunoconcept", "7284": "ircan",
+}
+
+
 def normalize_institution_fr(*texts: str):
     blob = strip_accents(" ".join(t for t in texts if t))
-    for rx, name, city, la, ln in INST_RX_FR:
-        if rx.search(blob):
-            return name, city, la, ln
+    m = re.search(r"\b(?:UMR|UPR|U|UMRS|INSERM U|UAR|UMR-S|UMR CNRS)[ -]?S?[ -]?(\d{3,4})\b", blob)
+    if m and m.group(1) in UNIT_CODES:
+        key = UNIT_CODES[m.group(1)]
+        for rx, name, city, la, ln in INST_RX_FR:
+            if rx.search(key):
+                return name, city, la, ln
+    # priorité au début du texte (intitulé, en-tête) puis au reste
+    for part in (blob[:700], blob):
+        for rx, name, city, la, ln in INST_RX_FR:
+            if rx.search(part):
+                return name, city, la, ln
     return None, None, None, None
 
 

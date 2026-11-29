@@ -3,11 +3,11 @@ import { APP_STATUSES, needsFollowup, useStore } from "../lib/store";
 import type { AppStatus } from "../lib/types";
 import { Icon } from "./ui";
 
-export function TrackPanel({ id, title, kind = "offer" }: { id: string; title: string; kind?: "offer" | "lab" }) {
+export function TrackPanel({ id, title, kind = "offer", country }: { id: string; title: string; kind?: "offer" | "lab"; country?: "ch" | "fr" }) {
   const { get, update, session } = useStore();
   const t = get(id);
   const [iv, setIv] = useState({ date: "", note: "" });
-  const u = (p: Parameters<typeof update>[1]) => update(id, { ...p, title, kind });
+  const u = (p: Parameters<typeof update>[1]) => update(id, { ...p, title, kind, ...(country ? { country } : {}) });
   const today = new Date().toISOString().slice(0, 10);
   const date = (label: string, key: "contacted_at" | "applied_at" | "response_at" | "followup_at") => (
     <label className="grid gap-1 text-sm">

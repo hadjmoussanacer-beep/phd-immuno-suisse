@@ -1,0 +1,1551 @@
+[
+ {
+  "id": "centre-d-immun-affinites-dans-le-repertoire-immunitaire",
+  "name": "Affinités dans le répertoire immunitaire",
+  "pi": "Thomas Dupic",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Répertoire immunitaire adaptatif"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/affinites-dans-le-repertoire-adaptatif/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-b-cell-immunity-to-infection",
+  "name": "B cell immunity to infection",
+  "pi": "Mauro Gaya",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Réponses des lymphocytes B aux infections"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/immunite-des-cellules-b-a-linfection/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-biologie-des-cellules-dendritiques",
+  "name": "Biologie des cellules dendritiques",
+  "pi": "Philippe Pierre",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Cellules dendritiques"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/biologie-des-cellules-dendritiques/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-biologie-integrative-des-cellules-t",
+  "name": "Biologie intégrative des cellules T",
+  "pi": "Romain Roncagalli",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Lymphocytes T"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/biologie-integrative-des-cellules-t/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-cellules-dendritiques-et-defense-antivirale",
+  "name": "Cellules dendritiques et défense antivirale",
+  "pi": "Marc Dalod",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Cellules dendritiques",
+   "défense antivirale"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/cellules-dendritiques-et-defense-antivirale/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-developpement-du-systeme-immunitaire",
+  "name": "Développement du système immunitaire",
+  "pi": "Serge van de Pavert",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Développement du système immunitaire"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/developpement-du-systeme-immunitaire/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-dynamique-membranaire-et-signalisation-lymphocytaire",
+  "name": "Dynamique membranaire et signalisation lymphocytaire",
+  "pi": "Hai-Tao He",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Signalisation des lymphocytes T"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/dynamique-de-la-membrane-et-signalisation-du-lymphocyte-t/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-immunobiologie-des-cellules-stromales",
+  "name": "Immunobiologie des cellules stromales",
+  "pi": "Marc Bajenoff",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Cellules stromales",
+   "immunobiologie"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/immunobiologie-des-cellules-stromales/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-immunologie-integrative-des-lymphocytes-b",
+  "name": "Immunologie intégrative des lymphocytes B",
+  "pi": "Pierre Milpied",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Lymphocytes B"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/immunologie-integrative-des-lymphocytes-b/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-immunosurveillance-du-systeme-nerveux-central",
+  "name": "Immunosurveillance du système nerveux central",
+  "pi": "Rejane Rua",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Neuro-immunologie"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/immunosurveillance-du-systeme-nerveux-central/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-inflammation-biology",
+  "name": "Inflammation Biology",
+  "pi": "Toby Lawrence",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Inflammation"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/biologie-de-linflammation/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-l-immunite-innee-au-niveau-des-muqueuses",
+  "name": "L'immunité innée au niveau des muqueuses",
+  "pi": "Achille Broggi",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Immunité innée",
+   "muqueuses"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/limmunite-innee-au-niveau-des-muqueuses/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-les-cellules-lymphoides-innees",
+  "name": "Les cellules lymphoïdes innées",
+  "pi": "Eric Vivier",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Cellules lymphoïdes innées"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/les-cellules-lymphoides-innees/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-regulation-neuronale-de-l-immunite",
+  "name": "Régulation neuronale de l'immunité",
+  "pi": "Sophie Ugolini",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Neuro-immunologie"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/la-regulation-neuronale-de-limmunite/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-d-immun-tolerance-immunitaire-et-differenciation-des-cellules-t",
+  "name": "Tolérance immunitaire et différenciation des cellules T",
+  "pi": "Magali Irla",
+  "institution": "Centre d'Immunologie de Marseille-Luminy (CIML)",
+  "department": null,
+  "city": "Marseille",
+  "themes": [
+   "Tolérance",
+   "thymus",
+   "lymphocytes T"
+  ],
+  "url": "https://ciml.univ-mrs.fr/fr/team/tolerance-immunitaire-et-differenciation-des-cellules-t/",
+  "found_on": "https://ciml.univ-mrs.fr/fr/science/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-immune-responses-to-cancer",
+  "name": "Immune responses to cancer",
+  "pi": "Sebastian Amigorena",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Immuno-oncologie"
+  ],
+  "url": "https://institut-curie.org/team/amigorena",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-myeloid-cells-and-immunity",
+  "name": "Myeloid cells and immunity",
+  "pi": "Philippe Benaroch",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Cellules myéloïdes"
+  ],
+  "url": "https://institut-curie.org/team/benaroch",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-tolerance-and-anti-tumour-immunity",
+  "name": "Tolerance and anti-tumour immunity",
+  "pi": "Marianne Burbage",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Tolérance",
+   "immunité anti-tumorale"
+  ],
+  "url": "https://institut-curie.org/team/burbage",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-integrative-analysis-of-t-cell-activation",
+  "name": "Integrative analysis of T cell activation",
+  "pi": "Claire Hivroz",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Activation des lymphocytes T"
+  ],
+  "url": "https://institut-curie.org/team/hivroz",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-innate-like-and-cd4-t-cells-in-cancer",
+  "name": "Innate Like and CD4 T Cells in Cancer",
+  "pi": "Olivier Lantz",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Lymphocytes T non conventionnels",
+   "cancer"
+  ],
+  "url": "https://institut-curie.org/team/lantz",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-spatio-temporal-dynamics-of-immune-cells",
+  "name": "Spatio-temporal dynamics of immune cells",
+  "pi": "Ana-Maria Lennon Dumenil",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Dynamique des cellules immunitaires"
+  ],
+  "url": "https://institut-curie.org/team/lennon",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-innate-immunity",
+  "name": "Innate immunity",
+  "pi": "Nicolas Manel",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Immunité innée"
+  ],
+  "url": "https://institut-curie.org/team/manel",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-translational-immunotherapy",
+  "name": "Translational immunotherapy",
+  "pi": "Eliane Piaggio",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Immunothérapie translationnelle"
+  ],
+  "url": "https://institut-curie.org/team/piaggio",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-innate-immunity-in-physiology-and-cancer",
+  "name": "Innate immunity in physiology and cancer",
+  "pi": "Enzo Poirier",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Immunité innée",
+   "cancer"
+  ],
+  "url": "https://institut-curie.org/team/poirier",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-stroma-and-immunity",
+  "name": "Stroma and immunity",
+  "pi": "Hélène Salmon",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Stroma",
+   "immunité"
+  ],
+  "url": "https://institut-curie.org/team/salmon",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-curie-extracellular-vesicles-immune-responses-and-cancer",
+  "name": "Extracellular vesicles, immune responses and cancer",
+  "pi": "Clotilde Théry",
+  "institution": "Institut Curie",
+  "department": "U932 Immunité et cancer",
+  "city": "Paris",
+  "themes": [
+   "Vésicules extracellulaires",
+   "réponses immunes"
+  ],
+  "url": "https://institut-curie.org/team/thery",
+  "found_on": "https://institut-curie.org/unit/u932",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-pathogenie-et-traitements-innovants-des-maladies-fibro-",
+  "name": "Pathogénie et traitements innovants des maladies fibro-inflammatoires chroniques",
+  "pi": "Yannick Allanore",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Maladies fibro-inflammatoires"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/pathogenie-traitements-innovants-maladies-fibro-inflammatoires-chroniques",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-pathogenese-bacterienne-et-signalisation-immunitaire-in",
+  "name": "Pathogenèse bactérienne et signalisation immunitaire innée",
+  "pi": "Cécile Arrieumerlou",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Infections bactériennes",
+   "immunité innée"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/pathogenese-bacterienne-signalisation-immunitaire-innee",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-immunotherapie-du-cancer-et-reprogrammation-cellulaire",
+  "name": "Immunothérapie du cancer et reprogrammation cellulaire",
+  "pi": "Nadège Bercovici",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Immunothérapie du cancer"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/immunotherapie-cancer-reprogrammation-cellulaire",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-entree-muqueuse-persistance-et-controle-neuro-immunitai",
+  "name": "Entrée muqueuse, persistance et contrôle neuro-immunitaire du VIH",
+  "pi": "Morgane Bomsel",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "VIH",
+   "muqueuses",
+   "neuro-immunité"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/entree-muqueuse-persistance-controle-neuro-immunitaire-vih-dautres-virus",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-biologie-des-cellules-vasculaires-dans-l-infection-l-in",
+  "name": "Biologie des cellules vasculaires dans l'infection, l'inflammation et le cancer",
+  "pi": "Sandrine Bourdoulous",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Infection",
+   "inflammation"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/biologie-cellules-vasculaires-dans-linfection-linflammation-cancer",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-dynamique-des-reponses-immunes-dependantes-du-cytosquel",
+  "name": "Dynamique des réponses immunes dépendantes du cytosquelette",
+  "pi": "Jérôme Delon",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Réponses immunes",
+   "cytosquelette"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/dynamique-reponses-immunes-dependantes-cytosquelette",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-metabolisme-immunite-cancer-et-therapies",
+  "name": "Métabolisme, Immunité, Cancer et Thérapies",
+  "pi": "Renaud Dentin",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Métabolisme",
+   "immunité",
+   "cancer"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/metabolisme-immunite-cancer-therapies",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-phagocytes-et-immunologie-des-cancers",
+  "name": "Phagocytes et immunologie des cancers",
+  "pi": "Julie Helft",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Phagocytes",
+   "immunologie des cancers"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/phagocytes-immunologie-cancers",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-inflammation-et-immunite-des-muqueuses",
+  "name": "Inflammation et immunité des muqueuses",
+  "pi": "Molly Ingersoll",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Immunité des muqueuses"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/inflammation-immunite-muqueuses",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-immunologie-et-genetique-du-diabete-et-des-maladies-end",
+  "name": "Immunologie et génétique du diabète et des maladies endocriniennes",
+  "pi": "Agnès Lehuen",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Diabète auto-immun"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/immunologie-genetique-diabete-maladies-endocriniennes",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-regulation-des-fonctions-effectrices-des-lymphocytes-t",
+  "name": "Régulation des fonctions effectrices des lymphocytes T",
+  "pi": "Bruno Lucas",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Lymphocytes T"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/regulation-fonctions-effectrices-lymphocytes-t",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-biologie-des-phagocytes-infection-et-immunite",
+  "name": "Biologie des phagocytes, infection et immunité",
+  "pi": "Florence Niedergang",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Phagocytes",
+   "infection"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/biologie-phagocytes-infection-immunite",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-immunopathologie-des-neutrophiles-dans-l-inflammation-e",
+  "name": "Immunopathologie des neutrophiles dans l'inflammation et l'infection pulmonaire",
+  "pi": "Véronique Witko-Sarsat",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Neutrophiles",
+   "poumon"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/immunopathologie-dysregulation-neutrophiles-dans-linflammation-linfection-pulmonaire",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-dialogue-immuno-endocrine-dans-le-diabete",
+  "name": "Dialogue Immuno-Endocrine dans le Diabète",
+  "pi": "Roberto Mallone",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Auto-immunité",
+   "diabète"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/dialogue-immuno-endocrine-dans-diabete",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-cochi-fer-et-immunite",
+  "name": "Fer et immunité",
+  "pi": "Carole Peyssonnaux",
+  "institution": "Institut Cochin",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Fer",
+   "immunité"
+  ],
+  "url": "https://www.institutcochin.fr/equipes/fer-immunite",
+  "found_on": "https://www.institutcochin.fr/equipes-0",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-apy-autophagie-infection-immunite",
+  "name": "APY – Autophagie Infection Immunité",
+  "pi": "Faure M",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Autophagie",
+   "infection",
+   "immunité"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/APY",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-lib-immuno-biologie-des-lymphomes",
+  "name": "LIB – Immuno-Biologie des Lymphomes",
+  "pi": "Genestier L",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Lymphomes",
+   "immunobiologie"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/lib",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-i2ba-inflammasome-infections-bacteriennes-et-autoinflam",
+  "name": "I2BA – Inflammasome, infections bactériennes et autoinflammation",
+  "pi": "Henry T",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Inflammasome",
+   "auto-inflammation"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/I2BA",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-ibiv-immunobiologie-des-infections-virales",
+  "name": "IbIV – Immunobiologie des Infections Virales",
+  "pi": "Horvat B",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Infections virales",
+   "immunobiologie"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/IbIV",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-icl-immunite-et-lymphocytes-t-cd8-cytotoxiques",
+  "name": "ICL – Immunité et lymphocytes T CD8 cytotoxiques",
+  "pi": "Marvel J",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Lymphocytes T CD8"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/icl",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-gimap-infections-muqueuses-biotherapies-et-vaccination",
+  "name": "GIMAP – Infections muqueuses, biothérapies et vaccination",
+  "pi": "Paul S",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Vaccination",
+   "muqueuses"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/gimap",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-nlrp3-inflammasome-et-reponse-immunitaire-au-sepsis",
+  "name": "NLRP3 – Inflammasome et réponse immunitaire au sepsis",
+  "pi": "Py B",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Inflammasome",
+   "sepsis"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/nlrp3",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-nopab-cellules-b-normales-et-pathogeniques",
+  "name": "NOPAB – Cellules B normales et pathogéniques",
+  "pi": "Thaunat O",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Lymphocytes B"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/nopab",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-virimi-infection-virale-metabolisme-et-immunite",
+  "name": "VIRIMI – Infection virale, métabolisme et immunité",
+  "pi": "Vidalain PO",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Infection virale",
+   "immunité"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/VIRIMI",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-eia-immunite-de-l-epiderme-allergie",
+  "name": "EIA – Immunité de l'Epiderme & Allergie",
+  "pi": "Vocanson M",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Immunité cutanée",
+   "allergie"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/eia",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-lyacts-activation-et-signalisation-des-lymphocytes",
+  "name": "LYACTS – Activation et signalisation des lymphocytes",
+  "pi": "Walzer T",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Lymphocytes",
+   "NK"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/lyacts",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-lp2l-interaction-hote-pathogene-lentivirus",
+  "name": "LP2L – Interaction hôte-pathogène (lentivirus)",
+  "pi": "Cimarelli A",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Interaction hôte-pathogène"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/lp2l",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-interna-virpath-virologie-et-pathologies-humaines",
+  "name": "VirPath – Virologie et pathologies humaines",
+  "pi": "Lina B",
+  "institution": "Centre International de Recherche en Infectiologie (CIRI)",
+  "department": null,
+  "city": "Lyon",
+  "themes": [
+   "Virologie",
+   "pathologies"
+  ],
+  "url": "https://ciri.ens-lyon.fr/teams/VirPath",
+  "found_on": "https://ciri.ens-lyon.fr/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-immunobiologie-integrative-des-cellules-t",
+  "name": "Immunobiologie intégrative des cellules T",
+  "pi": "J. van Meerwijk",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Lymphocytes T"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-1-j-van-meerwijk/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-regulation-post-transcriptionnelle-de-la-reponse-immunita",
+  "name": "Régulation post-transcriptionnelle de la réponse immunitaire adaptative",
+  "pi": "M. Diaz Munoz",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Immunité adaptative"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche-2/equipe-2-manuel-diaz-munoz/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-differences-liees-au-sexe-dans-l-immunite",
+  "name": "Différences liées au sexe dans l'immunité",
+  "pi": "J.C. Guéry",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Sexe et immunité"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-3-j-c-guery/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-cellules-presentatrices-de-l-antigene-et-reponses-t-cd4",
+  "name": "Cellules présentatrices de l'antigène et réponses T CD4",
+  "pi": "N. Fazilleau",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Présentation de l'antigène",
+   "T CD4"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-4-fazilleau-guerder/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-maladies-inflammatoires-du-systeme-nerveux-central",
+  "name": "Maladies inflammatoires du système nerveux central",
+  "pi": "R. Liblau",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Neuro-inflammation",
+   "neuro-immunologie"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-5-r-liblau-a-saoudi/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-infection-virale-persistance-et-reponse-de-l-hote",
+  "name": "Infection virale : persistance et réponse de l'hôte",
+  "pi": "J. Izopet",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Infection virale"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-6-j-izopet/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-signalisation-dans-les-lymphocytes",
+  "name": "Signalisation dans les lymphocytes",
+  "pi": "R. Lesourne",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Signalisation lymphocytaire"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche/equipe-10-r-lesourne/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-asthme-allergie-et-immunotherapie",
+  "name": "Asthme, allergie et immunothérapie",
+  "pi": "L. Reber",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Allergie",
+   "asthme"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche-2/equipe-12-l-reber/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-regulation-neuronale-du-systeme-immunitaire",
+  "name": "Régulation neuronale du système immunitaire",
+  "pi": "N. Gaudenzio",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Neuro-immunologie"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche-2/equipe-3-n-gaudenzio/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "infinity-ins-biologie-cellulaire-de-l-immunite-contre-les-bacteries-in",
+  "name": "Biologie cellulaire de l'immunité contre les bactéries intracellulaires",
+  "pi": "J. Pellegrini",
+  "institution": "Infinity – Institut Toulousain des Maladies Infectieuses et Inflammatoires",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Immunité anti-bactérienne"
+  ],
+  "url": "https://www.infinity.inserm.fr/equipes-de-recherche-2/equipe-17-j-pellegrini/",
+  "found_on": "https://www.infinity.inserm.fr/equipes-de-recherche-2/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-de-re-interferon-et-restriction-antivirale",
+  "name": "Interféron et restriction antivirale",
+  "pi": "Caroline Goujon",
+  "institution": "Institut de Recherche en Infectiologie de Montpellier (IRIM)",
+  "department": "UMR 9004",
+  "city": "Montpellier",
+  "themes": [
+   "Interféron",
+   "restriction antivirale"
+  ],
+  "url": "https://www.irim.cnrs.fr/interferon-et-restriction-antivirale/",
+  "found_on": "https://www.irim.cnrs.fr/recherche/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-de-re-trafic-viral-restriction-et-immunite-innee",
+  "name": "Trafic viral, restriction et immunité innée",
+  "pi": "Nathalie Arhel",
+  "institution": "Institut de Recherche en Infectiologie de Montpellier (IRIM)",
+  "department": "UMR 9004",
+  "city": "Montpellier",
+  "themes": [
+   "Immunité innée",
+   "virus"
+  ],
+  "url": "https://www.irim.cnrs.fr/trafic-viral-restriction-et-immunite-innee/",
+  "found_on": "https://www.irim.cnrs.fr/recherche/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-de-re-biologie-cellulaire-et-moleculaire-des-infections-bacte",
+  "name": "Biologie cellulaire et moléculaire des infections bactériennes",
+  "pi": "Matteo Bonazzi",
+  "institution": "Institut de Recherche en Infectiologie de Montpellier (IRIM)",
+  "department": "UMR 9004",
+  "city": "Montpellier",
+  "themes": [
+   "Infections bactériennes"
+  ],
+  "url": "https://www.irim.cnrs.fr/biologie-cellulaire-et-moleculaire-des-infections-bacteriennes/",
+  "found_on": "https://www.irim.cnrs.fr/recherche/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-de-re-autophagie-et-mecanismes-associes-dans-les-infections",
+  "name": "Autophagie et mécanismes associés dans les infections",
+  "pi": "Lucile Espert",
+  "institution": "Institut de Recherche en Infectiologie de Montpellier (IRIM)",
+  "department": "UMR 9004",
+  "city": "Montpellier",
+  "themes": [
+   "Autophagie",
+   "infection"
+  ],
+  "url": "https://www.irim.cnrs.fr/ami/",
+  "found_on": "https://www.irim.cnrs.fr/recherche/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-de-re-pathogenie-mycobacterienne",
+  "name": "Pathogénie mycobactérienne",
+  "pi": "Laurent Kremer",
+  "institution": "Institut de Recherche en Infectiologie de Montpellier (IRIM)",
+  "department": "UMR 9004",
+  "city": "Montpellier",
+  "themes": [
+   "Mycobactéries"
+  ],
+  "url": "https://www.irim.cnrs.fr/pathogenie-mycobacterienne-et-nouvelles-cibles-therapeutiques2/",
+  "found_on": "https://www.irim.cnrs.fr/recherche/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cr2ti-nantes-team-1-mononuclear-phagocytes-immunopathology",
+  "name": "Team 1 – Mononuclear phagocytes, immunopathology",
+  "pi": null,
+  "institution": "CR2TI – Nantes",
+  "department": "UMR1064",
+  "city": "Nantes",
+  "themes": [
+   "Phagocytes mononucléés",
+   "immunopathologie"
+  ],
+  "url": "https://cr2ti.univ-nantes.fr/research/team-1",
+  "found_on": "https://cr2ti.univ-nantes.fr/research",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cr2ti-nantes-team-2a-t-cell-development-and-immune-tolerance",
+  "name": "Team 2a – T cell development and immune tolerance",
+  "pi": null,
+  "institution": "CR2TI – Nantes",
+  "department": "UMR1064",
+  "city": "Nantes",
+  "themes": [
+   "Tolérance immunitaire"
+  ],
+  "url": "https://cr2ti.univ-nantes.fr/research/team-2/team-2a-t-cell-development-and-immune-tolerance",
+  "found_on": "https://cr2ti.univ-nantes.fr/research",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cr2ti-nantes-team-4-organ-immune-regulation-in-inflammation-and-transp",
+  "name": "Team 4 – Organ immune regulation in inflammation and transplantation",
+  "pi": null,
+  "institution": "CR2TI – Nantes",
+  "department": "UMR1064",
+  "city": "Nantes",
+  "themes": [
+   "Transplantation",
+   "régulation immunitaire"
+  ],
+  "url": "https://cr2ti.univ-nantes.fr/research/team-4",
+  "found_on": "https://cr2ti.univ-nantes.fr/research",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cr2ti-nantes-team-5-neuroinflammation",
+  "name": "Team 5 – Neuroinflammation",
+  "pi": null,
+  "institution": "CR2TI – Nantes",
+  "department": "UMR1064",
+  "city": "Nantes",
+  "themes": [
+   "Neuro-inflammation"
+  ],
+  "url": "https://cr2ti.univ-nantes.fr/research/team-5",
+  "found_on": "https://cr2ti.univ-nantes.fr/research",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cr2ti-nantes-team-6-host-pathogens-interactions-and-mucosal-immunity",
+  "name": "Team 6 – Host-pathogens interactions and mucosal immunity",
+  "pi": null,
+  "institution": "CR2TI – Nantes",
+  "department": "UMR1064",
+  "city": "Nantes",
+  "themes": [
+   "Immunité muqueuse"
+  ],
+  "url": "https://cr2ti.univ-nantes.fr/research/team-6",
+  "found_on": "https://cr2ti.univ-nantes.fr/research",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "ibmc-immunol-interactions-du-systeme-immunitaire-avec-son-micro-enviro",
+  "name": "Interactions du système immunitaire avec son micro-environnement",
+  "pi": "Christopher Mueller",
+  "institution": "IBMC – Immunologie, Immunopathologie et Chimie Thérapeutique (Strasbourg)",
+  "department": "I2CT",
+  "city": "Strasbourg",
+  "themes": [
+   "Micro-environnement immunitaire"
+  ],
+  "url": "https://ibmc.cnrs.fr/laboratoire/i2ct/equipes/immune-micro-environment/",
+  "found_on": "https://ibmc.cnrs.fr/laboratoire/i2ct/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "ibmc-immunol-regulation-therapeutique-des-reponses-auto-immunes",
+  "name": "Régulation thérapeutique des réponses auto-immunes",
+  "pi": "Hélène Dumortier",
+  "institution": "IBMC – Immunologie, Immunopathologie et Chimie Thérapeutique (Strasbourg)",
+  "department": "I2CT",
+  "city": "Strasbourg",
+  "themes": [
+   "Auto-immunité"
+  ],
+  "url": "https://ibmc.cnrs.fr/laboratoire/i2ct/equipes/mecanismes-physiopathologiques-et-regulation-therapeutique-des-reponses-auto-immunes/",
+  "found_on": "https://ibmc.cnrs.fr/laboratoire/i2ct/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-microbiote-et-immunite-mucosale-immunotherapie-anticanc",
+  "name": "Microbiote et immunité mucosale (immunothérapie anticancéreuse)",
+  "pi": "Laurence Zitvogel",
+  "institution": "Gustave Roussy",
+  "department": "U1367",
+  "city": "Villejuif",
+  "themes": [
+   "Microbiote",
+   "immunothérapie"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/microbiote-immunite-mucosale-cadre-limmunotherapie-anticancereuse",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-laboratoire-de-recherche-translationnelle-en-immunother",
+  "name": "Laboratoire de recherche translationnelle en immunothérapie",
+  "pi": "Aurélien Marabelle",
+  "institution": "Gustave Roussy",
+  "department": "U1356",
+  "city": "Villejuif",
+  "themes": [
+   "Immunothérapie"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/laboratoire-recherche-translationnelle-immunotherapie-lrti",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-reprogrammation-in-vivo-de-l-immunite-antitumorale",
+  "name": "Reprogrammation in vivo de l'immunité antitumorale",
+  "pi": "Eric Vivier",
+  "institution": "Gustave Roussy",
+  "department": "U1356",
+  "city": "Villejuif",
+  "themes": [
+   "Immunité antitumorale"
+  ],
+  "url": "https://www.gustaveroussy.fr/research-teams/reprogrammation-vivo-de-limmunite-antitumorale",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-therapies-cellulaires-avancees",
+  "name": "Thérapies cellulaires avancées",
+  "pi": "Laurie Menger",
+  "institution": "Gustave Roussy",
+  "department": "U1356",
+  "city": "Villejuif",
+  "themes": [
+   "Thérapie cellulaire"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/therapies-cellulaires-avancees",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-immunite-antitumorale-des-lymphocytes-t",
+  "name": "Immunité antitumorale des lymphocytes T",
+  "pi": "Emmanuel Donnadieu",
+  "institution": "Gustave Roussy",
+  "department": "U1356",
+  "city": "Villejuif",
+  "themes": [
+   "Lymphocytes T",
+   "immunothérapie"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/immunite-antitumorale-lymphocytes-t-immunotherapie-du-cancer",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-biologie-des-cellules-myeloides-et-cancer",
+  "name": "Biologie des cellules myéloïdes et cancer",
+  "pi": "Florent Ginhoux",
+  "institution": "Gustave Roussy",
+  "department": "U1356",
+  "city": "Villejuif",
+  "themes": [
+   "Cellules myéloïdes"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/biologie-cellules-myeloides-cancer",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "gustave-roussy-reprogrammation-cellulaire-immunite-et-biotherapies-inn",
+  "name": "Reprogrammation cellulaire, immunité et biothérapies innovantes",
+  "pi": "Nathalie Chaput",
+  "institution": "Gustave Roussy",
+  "department": "U1363",
+  "city": "Villejuif",
+  "themes": [
+   "Biothérapies",
+   "immunité"
+  ],
+  "url": "https://www.gustaveroussy.fr/equipes-recherche/reprogrammation-cellulaire-immunite-biotherapies-innovantes",
+  "found_on": "https://www.gustaveroussy.fr/equipes-recherche/immuno-oncologie?thematic=206",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-tissue-immunity-in-health-and-disease",
+  "name": "Tissue immunity in health and disease",
+  "pi": "Bana Jabri",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Immunité tissulaire"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/bana-jabri",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-lymphocyte-activation-and-susceptibility-to-ebv",
+  "name": "Lymphocyte activation and susceptibility to EBV",
+  "pi": "Sylvain Latour",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Activation lymphocytaire"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/sylvain-latour",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-human-genetics-of-infectious-diseases",
+  "name": "Human genetics of infectious diseases",
+  "pi": "Jean-Laurent Casanova",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Génétique des maladies infectieuses"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/jean-laurent-casanova-and-vivien-beziat-ai",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-genome-dynamics-and-the-immune-system",
+  "name": "Genome Dynamics and the Immune System",
+  "pi": "Patrick Revy",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Génome et système immunitaire"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/erika-brunet-and-patrick-revy",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-immunogenetics-of-pediatric-autoimmune-diseases",
+  "name": "Immunogenetics of pediatric autoimmune diseases",
+  "pi": "Frédéric Rieux-Laucat",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Auto-immunité pédiatrique"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/frederic-rieux-laucat",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-inflammatory-responses-and-transcriptomic-networks",
+  "name": "Inflammatory responses and transcriptomic networks",
+  "pi": "Mickaël Ménager",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Inflammation"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/mickael-menager",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "institut-imagi-molecular-basis-of-immune-homeostasis-abnormalities",
+  "name": "Molecular basis of immune homeostasis abnormalities",
+  "pi": "Gaël Ménasché",
+  "institution": "Institut Imagine",
+  "department": null,
+  "city": "Paris",
+  "themes": [
+   "Homéostasie immunitaire"
+  ],
+  "url": "https://www.institutimagine.org/en/equipes/fernando-sepulveda-and-gael-menasche",
+  "found_on": "https://www.institutimagine.org/en/teams",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-de-rech-t2i-immunite-anti-tumorale-et-immunotherapie",
+  "name": "T2i : Immunité anti-tumorale et immunothérapie",
+  "pi": "Maya Ayyoub",
+  "institution": "Centre de Recherche en Cancérologie de Toulouse (CRCT)",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Immunothérapie"
+  ],
+  "url": "https://www.crct-inserm.fr/t2i/",
+  "found_on": "https://www.crct-inserm.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-de-rech-nolymit-nouvelles-immunotherapies-contre-les-lymphomes",
+  "name": "NoLymIT : Nouvelles immunothérapies contre les lymphomes",
+  "pi": "Camille Laurent",
+  "institution": "Centre de Recherche en Cancérologie de Toulouse (CRCT)",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Lymphomes",
+   "immunothérapie"
+  ],
+  "url": "https://www.crct-inserm.fr/nolymit/",
+  "found_on": "https://www.crct-inserm.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-de-rech-dynact-dynamique-des-interactions-lymphocytaires",
+  "name": "DynAct : Dynamique des interactions lymphocytaires",
+  "pi": "Salvatore Valitutti",
+  "institution": "Centre de Recherche en Cancérologie de Toulouse (CRCT)",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Synapse immunologique"
+  ],
+  "url": "https://www.crct-inserm.fr/dynact/",
+  "found_on": "https://www.crct-inserm.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-de-rech-netb-io-2-network-biology-for-immuno-oncology",
+  "name": "NetB(IO)² : Network Biology for Immuno-oncology",
+  "pi": "Vera Pancaldi",
+  "institution": "Centre de Recherche en Cancérologie de Toulouse (CRCT)",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Immuno-oncologie computationnelle"
+  ],
+  "url": "https://www.crct-inserm.fr/netbio2/",
+  "found_on": "https://www.crct-inserm.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "centre-de-rech-genim-oncogenomique-et-immunologie-du-myelome",
+  "name": "GENIM : Oncogénomique et immunologie du myélome",
+  "pi": "Ludovic Martinet",
+  "institution": "Centre de Recherche en Cancérologie de Toulouse (CRCT)",
+  "department": null,
+  "city": "Toulouse",
+  "themes": [
+   "Myélome",
+   "immunologie"
+  ],
+  "url": "https://www.crct-inserm.fr/genim/",
+  "found_on": "https://www.crct-inserm.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "c3m-nice-metabolisme-cancer-et-reponses-immunes-mcare",
+  "name": "Métabolisme, cancer et réponses immunes (mCARE)",
+  "pi": "JE. Ricci",
+  "institution": "C3M – Nice",
+  "department": "Inserm U1065",
+  "city": "Nice",
+  "themes": [
+   "Métabolisme",
+   "réponses immunes"
+  ],
+  "url": "https://www.c3m-nice.fr/equipes/equipe-03/",
+  "found_on": "https://www.c3m-nice.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "c3m-nice-virulence-microbienne-et-signalisation-inflammatoire",
+  "name": "Virulence microbienne et signalisation inflammatoire",
+  "pi": "L. Boyer",
+  "institution": "C3M – Nice",
+  "department": "Inserm U1065",
+  "city": "Nice",
+  "themes": [
+   "Inflammation",
+   "virulence"
+  ],
+  "url": "https://www.c3m-nice.fr/equipes/equipe-06/",
+  "found_on": "https://www.c3m-nice.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "c3m-nice-immunophysiologie-dans-la-sante-et-les-maladies-inflammatoire",
+  "name": "Immunophysiologie dans la santé et les maladies inflammatoires",
+  "pi": "V. Angeli",
+  "institution": "C3M – Nice",
+  "department": "Inserm U1065",
+  "city": "Nice",
+  "themes": [
+   "Immunophysiologie"
+  ],
+  "url": "https://www.c3m-nice.fr/equipes/equipe-09/",
+  "found_on": "https://www.c3m-nice.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "c3m-nice-epigenetique-du-cancer-et-immunotherapies-cepimmy",
+  "name": "Épigénétique du cancer et immunothérapies (CEPIMMY)",
+  "pi": "P. Dominguez",
+  "institution": "C3M – Nice",
+  "department": "Inserm U1065",
+  "city": "Nice",
+  "themes": [
+   "Immunothérapies"
+  ],
+  "url": "https://www.c3m-nice.fr/equipes/equipe-14/",
+  "found_on": "https://www.c3m-nice.fr/equipes/",
+  "spontaneous": true,
+  "country": "fr"
+ },
+ {
+  "id": "cribl-univer-2mb2c-lymphomagenese-b",
+  "name": "2MB2C – Lymphomagenèse B",
+  "pi": "Jean Feuillard",
+  "institution": "CRIBL – Université de Limoges",
+  "department": "UMR CNRS 7276 / INSERM U1262",
+  "city": "Limoges",
+  "themes": [
+   "Lymphocytes B",
+   "lymphomes"
+  ],
+  "url": "https://www.unilim.fr/cribl/equipes-de-recherche-cribl/2mb2c-cribl/",
+  "found_on": "https://www.unilim.fr/cribl/",
+  "spontaneous": true,
+  "country": "fr"
+ }
+]

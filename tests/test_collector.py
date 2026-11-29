@@ -116,3 +116,22 @@ def test_pdf_title_and_contact_dedupe():
     assert pdf_title("Supported by IRB\nPhD Position in T-Cell Specificity and\nAutoimmunity\nThe lab ...") == "PhD Position in T-Cell Specificity and Autoimmunity"
     cs = dedupe_contacts([{"name": "Prof. Samuel Nobs", "email": None}, {"name": "Samuel Philip Nobs", "email": "samuel.nobs@irb.usi.ch"}])
     assert [c["email"] for c in cs] == ["samuel.nobs@irb.usi.ch"]
+
+
+def test_france_detection_geo_fields():
+    from collector.classify import phd_status, immuno_relevance
+    from collector.geo_fr import locate_fr, normalize_institution_fr
+    from collector.extract import extract_fr_fields, extract_salary
+    assert phd_status("Doctorant H/F en immunologie")[0]
+    assert phd_status("Thèse CIFRE immunothérapie")[0]
+    assert not phd_status("Post-doctorant(e) en immunologie (h/f)")[0]
+    assert not phd_status("Stage M2 immunologie")[0]
+    assert immuno_relevance("Contrat doctoral – lymphocytes T", "réponse immunitaire")["relevant"]
+    g = locate_fr("Villejuif")
+    assert g["region"] == "Île-de-France" and g["dept_code"] == "94"
+    assert "CIML" in normalize_institution_fr("Equipe du CIML, Marseille")[0]
+    f = extract_fr_fields("Direction de thèse : Pr. Hélène Dumortier. ED 414. Thèse CIFRE avec Sanofi.")
+    assert f["thesis_director"] == "Pr. Hélène Dumortier" and "Thèse CIFRE" in f["funding_types"]
+    assert extract_fr_fields("le texte souligné direction de thèse souligné et les").get("thesis_director") is None
+    s = extract_salary("Rémunération : 2 200 € brut par mois", "EUR")
+    assert s and s["monthly_min"] == 2200 and s["currency"] == "EUR"

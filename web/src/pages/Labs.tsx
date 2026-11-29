@@ -1,3 +1,4 @@
+import { Flag } from "../components/Flag";
 import { useMemo, useState } from "react";
 import { useLabs, useOffers } from "../lib/data";
 import { cls, fmtShort, norm } from "../lib/format";
@@ -7,9 +8,10 @@ import { ContactCard, Empty, FavButton, Icon, Section } from "../components/ui";
 import { EmailComposer } from "../components/EmailComposer";
 import { TrackPanel } from "../components/TrackPanel";
 import { OfferCard } from "../components/OfferCard";
+import { COUNTRY, type CC } from "../lib/country";
 
-export function LabsPage({ version }: { version: number }) {
-  const { data: labs } = useLabs(version);
+export function LabsPage({ cc, version }: { cc: CC; version: number }) {
+  const { data: labs } = useLabs(cc, version);
   const [q, setQ] = useState("");
   const [inst, setInst] = useState("");
   const [onlyMail, setOnlyMail] = useState(false);
@@ -23,7 +25,7 @@ export function LabsPage({ version }: { version: number }) {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Annuaire des laboratoires d'immunologie</h1>
+        <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Laboratoires d'immunologie – {COUNTRY[cc].name}</h1>
         <p className="text-sm muted">Laboratoires relevés sur les pages officielles des départements, qu'ils aient ou non une offre ouverte — idéal pour une candidature spontanée. Chaque page est re-vérifiée automatiquement.</p>
       </div>
       <div className="card p-3 sm:p-4 flex flex-wrap gap-2 items-center">
@@ -43,13 +45,13 @@ export function LabsPage({ version }: { version: number }) {
         {list.map((l) => {
           const pi = l.contacts.find((c) => c.role.startsWith("Responsable"));
           return (
-            <a key={l.id} href={`#/laboratoire/${l.id}`} className="card p-4 no-underline text-inherit hover:border-[var(--ink-3)] flex flex-col gap-2">
+            <a key={l.id} href={`#/${cc}/laboratoire/${l.id}`} className="card p-4 no-underline text-inherit hover:border-[var(--ink-3)] flex flex-col gap-2">
               <div className="flex justify-between gap-2 items-start">
                 <div className="min-w-0">
                   <h3 className="font-semibold leading-snug">{l.name}</h3>
                   <div className="text-sm muted">{l.pi || <span className="nd">Responsable non indiqué</span>}</div>
                 </div>
-                <FavButton id={`lab:${l.id}`} title={l.name} kind="lab" />
+                <FavButton id={`lab:${l.id}`} title={l.name} kind="lab" country={cc} />
               </div>
               <div className="text-sm muted">{l.institution}{l.department ? ` · ${l.department}` : ""}</div>
               <div className="flex flex-wrap gap-1.5">{l.themes.slice(0, 3).map((t) => <span key={t} className="chip">{t}</span>)}</div>
@@ -65,26 +67,26 @@ export function LabsPage({ version }: { version: number }) {
   );
 }
 
-export function LabPage({ id, version }: { id: string; version: number }) {
-  const { data: labs } = useLabs(version);
-  const { data: offers } = useOffers(version);
+export function LabPage({ cc, id, version }: { cc: CC; id: string; version: number }) {
+  const { data: labs } = useLabs(cc, version);
+  const { data: offers } = useOffers(cc, version);
   const [mail, setMail] = useState<Contact | null | undefined>(undefined);
   const { update, get } = useStore();
   const l = (labs || []).find((x) => x.id === id);
   if (!labs) return <p className="muted">Chargement…</p>;
-  if (!l) return <div className="card p-6">Laboratoire introuvable. <a className="underline" href="#/laboratoires">Retour</a></div>;
+  if (!l) return <div className="card p-6">Laboratoire introuvable. <a className="underline" href={`#/${cc}/laboratoires`}>Retour</a></div>;
   const rel = (offers || []).filter((o) => o.lab_ids?.includes(l.id));
   const tid = `lab:${l.id}`;
   return (
     <div className="grid gap-4">
-      <a href="#/laboratoires" className="text-sm muted no-underline hover:underline">← Annuaire</a>
+      <a href={`#/${cc}/laboratoires`} className="text-sm muted no-underline hover:underline">← Annuaire</a>
       <div className="card p-4 sm:p-6">
         <div className="flex justify-between gap-3 items-start">
           <div>
             <h1 className="text-2xl font-bold">{l.name}</h1>
-            <p className="muted mt-1">{l.pi || "Responsable non indiqué"} · {l.institution}{l.department ? ` · ${l.department}` : ""} · {l.city}</p>
+            <p className="muted mt-1">{l.pi || "Responsable non indiqué"} · {l.institution}{l.department ? ` · ${l.department}` : ""} · {l.city}{cc === "fr" && l.region ? ` (${l.region})` : ""}</p>
           </div>
-          <FavButton id={tid} title={l.name} kind="lab" />
+          <FavButton id={tid} title={l.name} kind="lab" country={cc} />
         </div>
         <div className="flex flex-wrap gap-1.5 mt-3">{l.themes.map((t) => <span key={t} className="chip">{t}</span>)}</div>
         <div className="flex flex-wrap gap-2 mt-4">
@@ -102,11 +104,11 @@ export function LabPage({ id, version }: { id: string; version: number }) {
           </Section>
           {rel.length > 0 && <Section title="Offres liées à ce laboratoire"><div className="grid sm:grid-cols-2 gap-3">{rel.map((o) => <OfferCard key={o.id} o={o} />)}</div></Section>}
         </div>
-        <Section title="Suivi de ma candidature spontanée"><TrackPanel id={tid} title={l.name} kind="lab" /></Section>
+        <Section title="Suivi de ma candidature spontanée"><TrackPanel id={tid} title={l.name} kind="lab" country={cc} /></Section>
       </div>
       {mail !== undefined && (
         <EmailComposer lab={l} contacts={l.contacts} initial={mail} onClose={() => setMail(undefined)}
-          onMarkContacted={() => update(tid, { status: "contact sollicité", contacted_at: get(tid).contacted_at || new Date().toISOString().slice(0, 10), title: l.name, kind: "lab" })} />
+          onMarkContacted={() => update(tid, { status: "contact sollicité", contacted_at: get(tid).contacted_at || new Date().toISOString().slice(0, 10), title: l.name, kind: "lab", country: cc })} />
       )}
     </div>
   );

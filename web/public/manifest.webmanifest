@@ -1,7 +1,7 @@
 {
-  "name": "PhD Immuno Suisse — veille des doctorats en immunologie",
-  "short_name": "PhD Immuno CH",
-  "description": "Offres de doctorat en immunologie en Suisse, contacts vérifiés et suivi des candidatures.",
+  "name": "PhD Immuno Europe — doctorats en immunologie (Suisse, France)",
+  "short_name": "PhD Immuno",
+  "description": "Offres de doctorat en immunologie en Suisse et en France, contacts vérifiés et suivi des candidatures.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Lab, Meta, Notice, Offer, SourceInfo } from "./types";
+import type { CC } from "./country";
 
 export type SiteConfig = {
   mode: "local" | "online";
@@ -43,13 +44,16 @@ export function useJson<T>(path: string | null, version = 0): { data: T | null; 
   return state;
 }
 
-export const useOffers = (v = 0) => useJson<Offer[]>("data/offers.json", v);
-export const useArchive = (v = 0) => useJson<Offer[]>("data/archive.json", v);
-export const useLabs = (v = 0) => useJson<Lab[]>("data/labs.json", v);
-export const useMeta = (v = 0) => useJson<Meta>("data/meta.json", v);
-export const useSources = (v = 0) => useJson<SourceInfo>("data/sources.json", v);
-export const useNotices = (v = 0) => useJson<Notice[]>("data/notifications.json", v);
-export const useOfferDetail = (id: string | null, v = 0) => useJson<Offer>(id ? `data/offers/${id}.json` : null, v);
+export type FX = { eur_chf: number; date: string | null; source: string; fetched: string };
+const P = (cc: CC, f: string) => `data/${cc}/${f}`;
+export const useOffers = (cc: CC, v = 0) => useJson<Offer[]>(P(cc, "offers.json"), v);
+export const useArchive = (cc: CC, v = 0) => useJson<Offer[]>(P(cc, "archive.json"), v);
+export const useLabs = (cc: CC, v = 0) => useJson<Lab[]>(P(cc, "labs.json"), v);
+export const useMeta = (cc: CC, v = 0) => useJson<Meta>(P(cc, "meta.json"), v);
+export const useSources = (cc: CC, v = 0) => useJson<SourceInfo>(P(cc, "sources.json"), v);
+export const useNotices = (cc: CC | null, v = 0) => useJson<Notice[]>(cc ? P(cc, "notifications.json") : null, v);
+export const useOfferDetail = (cc: CC, id: string | null, v = 0) => useJson<Offer>(id ? P(cc, `offers/${id}.json`) : null, v);
+export const useFx = () => useJson<FX>("data/fx.json", 0);
 
 let cfgPromise: Promise<SiteConfig> | null = null;
 export function getConfig(): Promise<SiteConfig> {

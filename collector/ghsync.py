@@ -14,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-from .common import DB_PATH, USER_AGENT, now_iso
+from .common import COUNTRIES, USER_AGENT, db_path, now_iso
 
 log = logging.getLogger(__name__)
 
@@ -29,42 +29,49 @@ def _latest_run(path: Path) -> str:
         return ""
 
 
-def pull(repo: str) -> bool:
-    url = f"https://api.github.com/repos/{repo}/contents/phd_immuno.sqlite?ref=data"
+def _pull_one(repo: str, cc: str) -> bool:
+    path = db_path(cc)
+    url = f"https://api.github.com/repos/{repo}/contents/{path.name}?ref=data"
     try:
         r = requests.get(url, headers={"Accept": "application/vnd.github.raw", "User-Agent": USER_AGENT}, timeout=60)
         if r.status_code != 200 or not r.content.startswith(b"SQLite format 3"):
-            log.warning("Base en ligne non récupérée (HTTP %s)", r.status_code)
+            log.info("[%s] Base en ligne absente ou non récupérée (HTTP %s)", cc, r.status_code)
             return False
-        tmp = DB_PATH.with_suffix(".remote")
+        tmp = path.with_suffix(".remote")
         tmp.write_bytes(r.content)
-        if _latest_run(tmp) >= _latest_run(DB_PATH):
-            shutil.copyfile(tmp, DB_PATH)
-            log.info("Base en ligne récupérée (plus récente que la base locale)")
+        if _latest_run(tmp) >= _latest_run(path):
+            shutil.copyfile(tmp, path)
+            log.info("[%s] Base en ligne récupérée (plus récente que la base locale)", cc)
         tmp.unlink(missing_ok=True)
         return True
     except Exception as e:
-        log.warning("Synchronisation (récupération) impossible : %r", e)
+        log.warning("[%s] Synchronisation (récupération) impossible : %r", cc, e)
         return False
+
+
+def pull(repo: str) -> bool:
+    return all([_pull_one(repo, cc) for cc in COUNTRIES])
 
 
 def push(repo: str) -> bool:
-    if not DB_PATH.exists():
+    files = [db_path(cc) for cc in COUNTRIES if db_path(cc).exists()]
+    if not files:
         return False
     d = Path(tempfile.mkdtemp(prefix="phd-data-"))
     try:
-        shutil.copyfile(DB_PATH, d / "phd_immuno.sqlite")
+        for f in files:
+            shutil.copyfile(f, d / f.name)
         git = shutil.which("git") or "git"
         kw = dict(cwd=d, capture_output=True, text=True, timeout=120)
         subprocess.run([git, "init", "-q", "-b", "data"], **kw)
-        subprocess.run([git, "add", "phd_immuno.sqlite"], **kw)
+        subprocess.run([git, "add", "-A"], **kw)
         subprocess.run([git, "-c", "user.name=collecte-pc", "-c", "user.email=collecte-pc@users.noreply.github.com",
-                        "commit", "-qm", f"Base de données (PC) – {now_iso()}"], **kw)
+                        "commit", "-qm", f"Bases de données (PC) – {now_iso()}"], **kw)
         r = subprocess.run([git, "push", "-fq", f"https://github.com/{repo}.git", "data:data"], **kw)
         if r.returncode != 0:
             log.warning("Synchronisation (envoi) impossible : %s", (r.stderr or "")[:300])
             return False
-        log.info("Base envoyée vers la branche data de %s", repo)
+        log.info("Bases envoyées vers la branche data de %s", repo)
         return True
     finally:
         shutil.rmtree(d, ignore_errors=True)

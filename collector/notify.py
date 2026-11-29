@@ -67,24 +67,45 @@ def _email(cfg, notes):
     return True
 
 
-def _push(cfg, notes):
-    """Web Push vers les abonnements enregistrés dans Supabase (table push_subscriptions)."""
+def _prefs(cfg, h):
+    """Préférences d'alerte par utilisateur (ligne « __prefs__ » de user_tracking ; défaut : tous pays)."""
+    import requests
+
+    r = requests.get(cfg["supabase_url"].rstrip("/") + "/rest/v1/user_tracking?item_id=eq.__prefs__&select=user_id,data", headers=h, timeout=30)
+    return {row["user_id"]: (row.get("data") or {}) for row in (r.json() if r.ok else [])}
+
+
+def _push(cfg, notes, cc="ch", con=None):
+    """Web Push vers les abonnements Supabase, filtré par pays, régions/cantons favoris et score minimal."""
     if not (cfg["supabase_url"] and cfg["supabase_service_key"] and cfg["vapid_private"]):
         return False
     import requests
     from pywebpush import WebPushException, webpush
 
     h = {"apikey": cfg["supabase_service_key"]}
-    r = requests.get(cfg["supabase_url"].rstrip("/") + "/rest/v1/push_subscriptions?select=id,subscription,min_score", headers=h, timeout=30)
+    r = requests.get(cfg["supabase_url"].rstrip("/") + "/rest/v1/push_subscriptions?select=id,user_id,subscription,min_score", headers=h, timeout=30)
     r.raise_for_status()
     subs = r.json()
+    prefs = _prefs(cfg, h)
+    geo = {}
+    if con is not None:
+        for row in con.execute("SELECT id, data FROM offers"):
+            d = json.loads(row["data"])
+            geo[row["id"]] = d.get("region") if cc == "fr" else d.get("canton_name")
+    flag = "🇫🇷" if cc == "fr" else "🇨🇭"
     for sub in subs:
-        mine = [n for n in notes if n["type"] == "deadline" or (n.get("score") or 0) >= (sub.get("min_score") or 0)]
+        p = prefs.get(sub.get("user_id"), {})
+        if cc not in (p.get("countries") or ["ch", "fr"]):
+            continue
+        fav = set((p.get("regions") or {}).get(cc) or [])
+        min_score = p.get("min_score", sub.get("min_score") or 0)
+        mine = [n for n in notes if (n["type"] == "deadline" or (n.get("score") or 0) >= min_score)
+                and (not fav or geo.get(n["offer_id"]) in fav)]
         if not mine:
             continue
-        payload = {"title": mine[0]["title"] if len(mine) == 1 else f"{len(mine)} nouvelles alertes PhD immunologie",
+        payload = {"title": f"{flag} " + (mine[0]["title"] if len(mine) == 1 else f"{len(mine)} nouvelles alertes PhD immunologie"),
                    "body": mine[0]["body"] if len(mine) == 1 else " · ".join(n["title"][:60] for n in mine[:3]),
-                   "url": f"#/offre/{mine[0]['offer_id']}" if len(mine) == 1 else "#/nouveautes"}
+                   "url": f"#/{cc}/offre/{mine[0]['offer_id']}" if len(mine) == 1 else f"#/{cc}/nouveautes"}
         try:
             webpush(subscription_info=sub["subscription"], data=json.dumps(payload, ensure_ascii=False),
                     vapid_private_key=cfg["vapid_private"], vapid_claims={"sub": cfg["vapid_subject"]}, ttl=86400)
@@ -110,7 +131,8 @@ def sync_offers_supabase(con):
         dl = d.get("deadline")
         rows.append({"id": r["id"], "status": r["status"], "title": d.get("title", "")[:500], "institution": d.get("institution"),
                      "deadline": dl if dl and len(dl) == 10 else None, "score": (d.get("score") or {}).get("total"),
-                     "data": {k: v for k, v in d.items() if k not in ("text_original", "text_fr")}, "first_seen": r["first_seen"]})
+                     "data": {k: v for k, v in d.items() if k not in ("text_original", "text_fr")} | {"country": d.get("country", "ch")},
+                     "first_seen": r["first_seen"]})
     for i in range(0, len(rows), 200):
         resp = requests.post(cfg["supabase_url"].rstrip("/") + "/rest/v1/offers", headers=h, json=rows[i:i + 200], timeout=60)
         resp.raise_for_status()
@@ -128,7 +150,8 @@ def dispatch(con, cc: str = "ch"):
         return
     if cfg["toast"]:
         try:
-            n = pending[0] if len(pending) == 1 else {"title": f"{len(pending)} nouvelles alertes PhD immunologie",
+            pays = "France" if cc == "fr" else "Suisse"
+            n = dict(pending[0], title=f"[{pays}] " + pending[0]["title"]) if len(pending) == 1 else {"title": f"[{pays}] {len(pending)} nouvelles alertes PhD immunologie",
                                                        "body": " · ".join(p["title"][:50] for p in pending[:3])}
             _toast(n["title"], n["body"])
         except Exception as e:
@@ -139,7 +162,7 @@ def dispatch(con, cc: str = "ch"):
     except Exception as e:
         log.warning("E-mail : %r", e)
     try:
-        _push(cfg, pending)
+        _push(cfg, pending, cc, con)
     except Exception as e:
         log.warning("Web Push : %r", e)
     con.executemany("UPDATE notifications SET pushed=1, emailed=? WHERE id=?", [(int(sent_mail), p["id"]) for p in pending])

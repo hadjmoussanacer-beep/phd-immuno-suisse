@@ -229,7 +229,13 @@ SAL_RE = re.compile(
 def _num(s: str | None) -> float | None:
     if not s:
         return None
-    s = re.sub(r"[’' ,]", "", s.strip())
+    s = s.strip().rstrip(".-, ")
+    s = re.sub(r"[,.]-+$", "", s)  # « 2 300.- »
+    # décimales (« 2 300,00 » ou « 2,300.50 ») : on ignore la partie après le séparateur décimal
+    m = re.match(r"^(.*\d)[,.](\d{1,2})$", s)
+    if m:
+        s = m.group(1)
+    s = re.sub(r"[’' ,  ]", "", s)
     s = re.sub(r"\.(\d{3})", r"\1", s)
     s = s.rstrip(".-")
     try:
@@ -285,7 +291,7 @@ _NAME = r"((?:Pr\.?|Prof\.?|Professeur[e]?|Dr\.?|Docteur|M\.|Mme)?\s*[A-ZÉÈÀ]
 
 def extract_fr_fields(text: str) -> dict:
     """Champs spécifiques aux offres françaises, uniquement s'ils figurent dans le texte."""
-    low = strip_accents(text)
+    low = strip_keep_len(text)  # positions alignées sur le texte d'origine
     out: dict = {}
     m = re.search(r"(?:ecole doctorale|doctoral school|\bED\b)\s*(?:n[°o]\s*)?:?\s*(\d{2,3})\b(?:\s*[-–:]?\s*([A-Z][\w\- ]{2,60}))?", low, re.I)
     if m:
@@ -293,10 +299,11 @@ def extract_fr_fields(text: str) -> dict:
     m = re.search(r"\b(UMR[ -]?S?|UMR-S|UPR|UAR|ERL|U|INSERM U)\s?-?(\d{3,4})\b", text)
     if m:
         out["unit_code"] = clean_ws(m.group(0))
-    m = re.search(r"(?:directeur|directrice|direction)\s+de\s+these\s*(?:\(\w+\))?\s*:?\s*" + _NAME, low, re.I)
+    # mots-clés insensibles à la casse, mais le nom doit commencer par des majuscules (pas de faux positifs)
+    m = re.search(r"(?i:(?:directeur|directrice|direction)\s+de\s+these)\s*(?:\(\w+\))?\s*:?\s*" + _NAME, low)
     if m:
         out["thesis_director"] = clean_ws(text[m.start(1): m.end(1)])
-    m = re.search(r"(?:co-?directeur|co-?directrice|co-?direction|co-?encadr\w*)\s*(?:de\s+these)?\s*:?\s*" + _NAME, low, re.I)
+    m = re.search(r"(?i:co-?directeur|co-?directrice|co-?direction|co-?encadr\w*)\s*(?i:de\s+these)?\s*:?\s*" + _NAME, low)
     if m:
         out["thesis_codirector"] = clean_ws(text[m.start(1): m.end(1)])
     types = []

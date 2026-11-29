@@ -97,6 +97,9 @@ def find_lab(text: str) -> str | None:
         if "\n" in raw.strip():
             continue
         s = clean_ws(raw).strip(" ,.")
+        s = re.split(r"\.\s+(?=[A-Z])", s)[0].strip(" ,.")  # « Dr X. Le lab… » -> « Dr X »
+        if re.fullmatch(r"(?:Prof(?:essor)?\.?|Dr\.?)\s+\S+(?:\s+\S+){0,2}", s):
+            s = f"Équipe de {s}"
         if 6 < len(s) < 110 and not re.match(r"^(The\s+)?(Research|Our|This|Your|A|We)\s", s):
             return s
     return None
@@ -418,10 +421,15 @@ class Store:
         for oid, row in self.offers.items():
             if row["dkey"] == dkey:
                 return oid
+        ref = re.search(r"\b([A-Z]{2,5}\d{3,4}-[A-Z]{3,8}\d?-\d{3})\b", o.get("url", "") + " " + (o.get("text_original") or "")[:3000])
         for oid, row in self.offers.items():
             other = row["obj"]
+            # même référence d'offre (ex. CNRS « UPR3572-HELDUM-001 » relayée par plusieurs portails)
+            if ref and ref.group(1) in (other.get("url", "") + " " + (other.get("text_original") or "")[:3000]):
+                return oid
             same_inst = (other.get("institution") == o.get("institution")) or "Non disponible" in (other.get("institution"), o.get("institution"))
-            if same_inst and difflib.SequenceMatcher(None, nt, norm_title(other["title"])).ratio() >= 0.88:
+            ratio = difflib.SequenceMatcher(None, nt, norm_title(other["title"])).ratio()
+            if (same_inst and ratio >= 0.88) or (len(nt) > 30 and ratio >= 0.95):
                 return oid
         return None
 
@@ -686,6 +694,8 @@ def process_manual(http, con, store, run_id, ts, seen, stats):
         o["title"] = m.get("title") or o["title"]
         o["kind"] = m.get("kind", "offre")
         o["primary_source"] = "manuel"
+        if m.get("category"):
+            o["category"] = m["category"]
         o["manual_note"] = m.get("note")
         o["relevance"] = immuno_relevance(o["title"], (item.get("text") or "") + " " + (m.get("fields", {}).get("description") or ""))
         o["domains"] = m.get("domains") or o["relevance"]["domains"]

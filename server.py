@@ -31,7 +31,7 @@ _proc: subprocess.Popen | None = None
 def running() -> bool:
     if _proc is not None and _proc.poll() is None:
         return True
-    return LOCK.exists() and time.time() - LOCK.stat().st_mtime < 3 * 3600
+    return any(l.exists() and time.time() - l.stat().st_mtime < 3 * 3600 for l in (LOCK, LOCK.with_name("collecte_fr.lock")))
 
 
 def _json(start, obj, code="200 OK"):

@@ -1,14 +1,20 @@
+import { Flag } from "../components/Flag";
 import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import { currentPush, pushSupport, subscribePush, unsubscribePush } from "../lib/push";
 import { Icon, Section } from "../components/ui";
+import { COUNTRY, COUNTRIES, GEO_LIST, type CC } from "../lib/country";
 
 type BIPEvent = Event & { prompt: () => Promise<void> };
 let deferred: BIPEvent | null = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e as BIPEvent; });
 
 export default function Settings() {
-  const { supabase, session, config, syncState, syncError, syncNow } = useStore();
+  const { supabase, session, config, syncState, syncError, syncNow, get, update } = useStore();
+  const prefs = get("__prefs__");
+  const countries = prefs.countries || ["ch", "fr"];
+  const setPrefs = (p: Parameters<typeof update>[1]) => update("__prefs__", { ...p, kind: "prefs" });
+  const toggleRegion = (cc: CC, r: string) => { const cur = prefs.regions?.[cc] || []; setPrefs({ regions: { ...(prefs.regions || {}), [cc]: cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r] } }); };
   const [email, setEmail] = useState("");
   const [pwd, setPwd] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -46,6 +52,7 @@ export default function Settings() {
       if (pushOn) { await unsubscribePush(supabase); setPushOn(false); return; }
       if (!supabase || !session || !config?.vapidPublicKey) throw new Error("Connectez-vous d'abord (les abonnements push sont liés à votre compte).");
       await subscribePush(supabase, session, config.vapidPublicKey, minScore);
+      setPrefs({ min_score: minScore });
       setPushOn(true);
       setMsg({ ok: true, t: "Notifications push activées sur cet appareil." });
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
@@ -76,6 +83,28 @@ export default function Settings() {
             </div>
           </form>
         )}
+      </Section>
+
+      <Section title="Alertes par pays">
+        <div className="grid gap-4 text-sm">
+          <p className="muted">Choisissez les pays et, si vous le souhaitez, les régions (France) ou cantons (Suisse) pour lesquels vous voulez être alerté. Sans sélection de région, tout le pays est suivi.</p>
+          {COUNTRIES.map((cc) => (
+            <div key={cc} className="rounded-xl border hair p-3 grid gap-2" style={{ borderLeft: `4px solid ${COUNTRY[cc].accent}` }}>
+              <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="w-4 h-4" checked={countries.includes(cc)} onChange={(e) => setPrefs({ countries: e.target.checked ? [...new Set([...countries, cc])] : countries.filter((x) => x !== cc) })} /> <Flag cc={cc} /> Alertes {COUNTRY[cc].name}</label>
+              {countries.includes(cc) && (
+                <details>
+                  <summary className="cursor-pointer muted">{cc === "fr" ? "Régions" : "Cantons"} favoris ({(prefs.regions?.[cc] || []).length || "tout le pays"})</summary>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {GEO_LIST[cc].map((r) => { const on = (prefs.regions?.[cc] || []).includes(r); return (
+                      <button key={r} className="chip !py-1" style={on ? { background: COUNTRY[cc].accent, color: "#fff", borderColor: "transparent" } : undefined} onClick={() => toggleRegion(cc, r)} aria-pressed={on}>{r}</button>
+                    ); })}
+                  </div>
+                </details>
+              )}
+            </div>
+          ))}
+          <p className="text-xs subtle">{session ? "Préférences synchronisées avec votre compte et appliquées aux notifications push." : "Connectez-vous pour appliquer ces préférences aux notifications push sur tous vos appareils."}</p>
+        </div>
       </Section>
 
       <Section title="Notifications push (nouvelles offres pertinentes, dates limites proches)">

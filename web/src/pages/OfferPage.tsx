@@ -1,30 +1,33 @@
 import { useState } from "react";
-import { useLabs, useOfferDetail } from "../lib/data";
-import { chf, cls, fmtDate, fmtShort, ND, STATUS_LABEL } from "../lib/format";
+import { useFx, useLabs, useOfferDetail } from "../lib/data";
+import { money, type CC } from "../lib/country";
+import { cls, fmtDate, fmtShort, ND, STATUS_LABEL } from "../lib/format";
 import { useStore } from "../lib/store";
 import type { Contact } from "../lib/types";
 import { ContactCard, DeadlineChip, FavButton, Icon, ScoreBadge, Section, StatusChip, Val } from "../components/ui";
 import { EmailComposer } from "../components/EmailComposer";
 import { TrackPanel } from "../components/TrackPanel";
 
-export default function OfferPage({ id, version }: { id: string; version: number }) {
-  const { data: o, error, loading } = useOfferDetail(id, version);
-  const { data: labs } = useLabs(version);
+export default function OfferPage({ cc, id, version }: { cc: CC; id: string; version: number }) {
+  const { data: o, error, loading } = useOfferDetail(cc, id, version);
+  const { data: fx } = useFx();
+  const { data: labs } = useLabs(cc, version);
   const { update, get } = useStore();
   const [lang, setLang] = useState<"fr" | "orig">("fr");
   const [mail, setMail] = useState<Contact | null | undefined>(undefined);
   if (loading) return <p className="muted p-4">Chargement…</p>;
-  if (error || !o) return <div className="card p-6">Offre introuvable ({error}). Elle a peut-être été archivée. <a className="underline" href="#/offres">Retour au catalogue</a></div>;
+  if (error || !o) return <div className="card p-6">Offre introuvable ({error}). Elle a peut-être été archivée. <a className="underline" href={`#/${cc}/offres`}>Retour au catalogue</a></div>;
   const linkedLabs = (labs || []).filter((l) => o.lab_ids?.includes(l.id));
   const text = lang === "fr" && o.text_fr ? o.text_fr : o.text_original;
   const showTitle = o.title_fr && o.lang !== "fr" ? o.title_fr : o.title;
-  const markContacted = () => update(o.id, { status: "contact sollicité", contacted_at: get(o.id).contacted_at || new Date().toISOString().slice(0, 10), title: o.title, kind: "offer" });
+  const markContacted = () => update(o.id, { status: "contact sollicité", contacted_at: get(o.id).contacted_at || new Date().toISOString().slice(0, 10), title: o.title, kind: "offer", country: cc });
   const fact = (label: string, v: unknown, node?: React.ReactNode) => (<><dt>{label}</dt><dd><Val v={v}>{node}</Val></dd></>);
   const sal = o.salary;
+  const cur = o.currency || (cc === "fr" ? "EUR" : "CHF");
 
   return (
     <div className="grid gap-4">
-      <a href="#/offres" className="text-sm muted no-underline hover:underline">← Catalogue</a>
+      <a href={`#/${cc}/offres`} className="text-sm muted no-underline hover:underline">← Catalogue</a>
       <div className="card p-4 sm:p-6">
         <div className="flex gap-4 items-start">
           <ScoreBadge score={o.score.total} />
@@ -40,7 +43,7 @@ export default function OfferPage({ id, version }: { id: string; version: number
             {showTitle !== o.title && <p className="text-sm subtle mt-1" lang={o.lang}>Intitulé original : {o.title}</p>}
             <p className="muted mt-2">{o.institution}{o.lab ? ` — ${o.lab}` : ""} · {o.city || ND}{o.canton_name ? `, ${o.canton_name}` : ""}</p>
           </div>
-          <FavButton id={o.id} title={o.title} />
+          <FavButton id={o.id} title={o.title} country={cc} />
         </div>
         {(o.status !== "active" || o.status_reason) && (
           <div className={cls("mt-4 text-sm rounded-lg p-3", o.status === "active" ? "bg-[var(--color-warn-soft)]" : "bg-[var(--color-bad-soft)]")}>
@@ -63,15 +66,25 @@ export default function OfferPage({ id, version }: { id: string; version: number
               {fact("Intitulé exact", o.title)}
               {fact("Établissement", o.institution)}
               {fact("Laboratoire / groupe", o.lab)}
-              {fact("Ville et canton", o.city, `${o.city}${o.canton_name ? ` (${o.canton_name})` : ""}`)}
+              {cc === "fr"
+                ? fact("Ville, département, région", o.city, `${o.city}${o.department ? `, ${o.department}${o.dept_code ? ` (${o.dept_code})` : ""}` : ""}${o.region ? ` — ${o.region}` : ""}`)
+                : fact("Ville et canton", o.city, `${o.city}${o.canton_name ? ` (${o.canton_name})` : ""}`)}
+              {cc === "fr" && fact("École doctorale", o.doctoral_school)}
+              {cc === "fr" && fact("Unité de recherche (UMR…)", o.unit_code)}
+              {cc === "fr" && fact("Directeur·rice de thèse", o.thesis_director)}
+              {cc === "fr" && fact("Codirecteur·rice", o.thesis_codirector)}
               {fact("Domaines de recherche", o.domains, o.domains.join(" · "))}
               {fact("Type de contrat", o.contract_type)}
               {fact("Durée du doctorat", o.duration)}
               {fact("Rémunération brute", sal, sal && <>
-                {chf(sal.annual_min)}{sal.annual_max && sal.annual_max !== sal.annual_min ? ` – ${chf(sal.annual_max)}` : ""} / an{sal.annual_computed ? " (calculé ×12)" : ""}<br />
-                {chf(sal.monthly_min)}{sal.monthly_max && sal.monthly_max !== sal.monthly_min ? ` – ${chf(sal.monthly_max)}` : ""} / mois{sal.monthly_computed ? " (calculé ÷12)" : ""}
+                {money(sal.annual_min, cur)}{sal.annual_max && sal.annual_max !== sal.annual_min ? ` – ${money(sal.annual_max, cur)}` : ""} / an{sal.annual_computed ? " (calculé ×12)" : ""}<br />
+                {money(sal.monthly_min, cur)}{sal.monthly_max && sal.monthly_max !== sal.monthly_min ? ` – ${money(sal.monthly_max, cur)}` : ""} / mois{sal.monthly_computed ? " (calculé ÷12)" : ""}
+                {fx?.eur_chf && sal.monthly_min && <div className="text-xs subtle mt-0.5">≈ {cur === "EUR" ? money(sal.monthly_min * fx.eur_chf, "CHF") : money(sal.monthly_min / fx.eur_chf, "EUR")} / mois (taux BCE 1 € = {fx.eur_chf} CHF du {fmtShort(fx.date)}, indicatif ; coût de la vie non comparable)</div>}
                 <div className="text-xs subtle mt-0.5">Extrait : « {sal.text} »</div></>)}
-              {fact("Financement", o.funded == null ? null : o.funding || (o.funded ? "Oui" : "Non"))}
+              {cc === "fr" && fact("Type de financement", (o.funding_types || []).length ? o.funding_types : null, <>{(o.funding_types || []).join(" · ")}{o.funding_status && <div className="text-xs subtle mt-0.5">Statut du financement : {o.funding_status}</div>}</>)}
+              {fact("Financement", o.funded == null ? (cc === "fr" && o.funding_status === "à obtenir" ? "Financement à obtenir" : null) : o.funding || (o.funded ? "Oui" : "Non"))}
+              {cc === "fr" && fact("Conditions d'admission", o.admission)}
+              {cc === "fr" && fact("Documents à fournir", o.documents)}
               {fact("Langues requises", o.languages, o.languages.join(", "))}
               {fact("Diplôme exigé", o.degree)}
               {fact("Expérience demandée", o.experience || o.experience_level, <>{o.experience_level}{o.experience && <div className="text-xs subtle mt-0.5">« {o.experience} »</div>}</>)}
@@ -135,10 +148,10 @@ export default function OfferPage({ id, version }: { id: string; version: number
             <div className="grid gap-3">
               {o.contacts.length === 0 && <p className="text-sm nd">Aucun contact publié dans l'annonce : candidature via le lien officiel. Consultez aussi l'annuaire des laboratoires.</p>}
               {o.contacts.map((c, i) => <ContactCard key={i} c={c} onEmail={(c) => setMail(c)} />)}
-              {linkedLabs.map((l) => <a key={l.id} href={`#/laboratoire/${l.id}`} className="text-sm underline">Fiche laboratoire : {l.name} ({l.pi})</a>)}
+              {linkedLabs.map((l) => <a key={l.id} href={`#/${cc}/laboratoire/${l.id}`} className="text-sm underline">Fiche laboratoire : {l.name} ({l.pi})</a>)}
             </div>
           </Section>
-          <Section title="Ma candidature"><TrackPanel id={o.id} title={o.title} /></Section>
+          <Section title="Ma candidature"><TrackPanel id={o.id} title={o.title} country={cc} /></Section>
         </div>
       </div>
       {mail !== undefined && <EmailComposer offer={o} contacts={o.contacts} initial={mail} onClose={() => setMail(undefined)} onMarkContacted={markContacted} />}
