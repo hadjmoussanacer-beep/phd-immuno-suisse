@@ -353,7 +353,9 @@ SOURCES: list[dict] = [
     # ---- Agrégateurs
     {"id": "myscience", "name": "myScience.ch – emplois académiques", "type": "html_list",
      "urls": [f"https://www.myscience.ch/en/jobs?ctrl=1&r=all+regions&d=all+fields&q={quote_plus(t)}" for t in MYSCIENCE_TERMS],
-     "link": r"/jobs/id\d+", "home": "https://www.myscience.ch/en/jobs"},
+     "link": r"/jobs/id\d+", "home": "https://www.myscience.ch/en/jobs",
+     # depuis GitHub, myScience redirige vers une vérification anti-robot (/verify) : collecte par l'ordinateur
+     "pc_only": True, "pc_reason": "Redirige les serveurs GitHub vers une vérification anti-robot (non contournée) : collectée par la tâche horaire de l'ordinateur"},
     {"id": "jobsch", "name": "jobs.ch", "type": "html_list",
      "urls": [f"https://www.jobs.ch/en/vacancies/?term={quote_plus(t)}" for t in JOBS_CH_TERMS],
      "link": r"/vacancies/detail/", "title_sel": None, "home": "https://www.jobs.ch/"},

@@ -1133,7 +1133,7 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
             log.info("Source %-10s : collectée depuis l'ordinateur (refusée aux serveurs GitHub)", src["id"])
             con.execute("INSERT INTO source_status(run_id,source_id,ok,items,candidates,new,error,duration,ts,state,detail) "
                         "VALUES(?,?,?,?,?,?,?,?,?,?,?)", (run_id, src["id"], None, None, 0, 0, None, 0, now_iso(), "ordinateur",
-                                                          "Refusée aux serveurs GitHub (HTTP 429) : collectée par la tâche horaire de l'ordinateur"))
+                                                          src.get("pc_reason") or "Refusée aux serveurs GitHub (HTTP 429) : collectée par la tâche horaire de l'ordinateur"))
             continue
         t0 = time.time()
         stats = {"candidates": 0, "new": 0}

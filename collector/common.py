@@ -186,6 +186,9 @@ def looks_blocked(r: requests.Response) -> str | None:
         return f"HTTP {r.status_code} — accès refusé"
     if r.status_code == 429:
         return "HTTP 429 — limitation de requêtes atteinte"
+    final = (getattr(r, "url", "") or "").lower()
+    if any(k in final for k in ("/verify", "/captcha", "/challenge", "cdn-cgi/challenge")):
+        return "redirection vers une page de vérification anti-robot : accès automatisé refusé (non contourné)"
     return None
 
 
