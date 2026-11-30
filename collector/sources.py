@@ -38,6 +38,7 @@ def html_list(http: Http, src: dict) -> list[dict]:
     items, seen = [], set()
     urls = src["urls"] if "urls" in src else [src["url"]]
     link_rx = re.compile(src["link"], re.I)
+    diag = src["_diag"] = {"pages": 0, "links": 0, "empty_pages": []}
     for u in urls:
         pages = [u]
         for p in range(src.get("pages", 1) - 1):
@@ -46,6 +47,7 @@ def html_list(http: Http, src: dict) -> list[dict]:
             r = http.post(pu, data=src["post"]) if src.get("post") else http.get(pu)
             _check(r, pu)
             s = BeautifulSoup(r.text, "lxml")
+            diag["pages"] += 1
             found = 0
             for a in s.find_all("a", href=True):
                 href = a["href"].strip()
@@ -60,6 +62,7 @@ def html_list(http: Http, src: dict) -> list[dict]:
                 if len(title) < 8:
                     continue
                 found += 1
+                diag["links"] += 1
                 if full in seen:
                     continue
                 seen.add(full)
@@ -67,6 +70,9 @@ def html_list(http: Http, src: dict) -> list[dict]:
                     continue
                 items.append({"title": title[:300], "url": full, "listing_text": title})
             if found == 0:
+                if len(diag["empty_pages"]) < 3:
+                    t = s.title.get_text(" ", strip=True)[:80] if s.title else ""
+                    diag["empty_pages"].append(f"HTTP {r.status_code}, {len(r.text)} octets, titre « {t} », URL finale {r.url[:120]}")
                 break
     return items
 

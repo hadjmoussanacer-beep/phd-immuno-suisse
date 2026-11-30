@@ -46,7 +46,8 @@ def test_phd_required_is_favourable():
 def test_ambiguous_to_verify():
     assert postdoc_status("PhD/Postdoc position in T cells", JOB)[0] == "a_verifier"
     assert postdoc_status("Wissenschaftliche:r Mitarbeiter:in (Doktorand:in oder Postdoc) Immunologie", JOB)[0] == "a_verifier"
-    assert postdoc_status("Postdoc in immunology", "The lab studies T cells. Contact the PI.")[0] == "a_verifier"
+    # absence de salaire / durée : pas un motif suffisant pour écarter ou déclasser un vrai postdoc
+    assert postdoc_status("Postdoc in immunology", "The lab studies T cells. Contact the PI.")[0] == "postdoc"
     assert postdoc_status("Postdoc in immunology", "Candidates must apply for their own funding (MSCA). " + JOB)[0] == "a_verifier"
     assert postdoc_status("Research Scientist Immunology", "PhD in immunology and 5 years of industry experience. " + JOB)[0] == "a_verifier"
 

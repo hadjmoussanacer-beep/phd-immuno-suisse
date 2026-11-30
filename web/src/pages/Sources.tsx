@@ -10,13 +10,20 @@ export default function Sources({ cc, version, onRefreshed }: { cc: CC; version:
   const { data: meta } = useMeta(cc, version);
   if (!s) return <p className="muted">Chargement…</p>;
   const ok = s.monitored.filter((m) => m.ok).length;
+  const down = s.monitored.filter((m) => m.state === "inaccessible").length;
+  const STATE: Record<string, [string, string]> = {
+    ok: ["chip chip-ok", "Annonces lues"],
+    aucune_offre: ["chip chip-info", "Accessible – aucune offre pertinente"],
+    aucune_annonce: ["chip chip-warn", "Accessible – aucune annonce listée"],
+    inaccessible: ["chip chip-bad", "Inaccessible"],
+  };
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Sources & collecte – {COUNTRY[cc].name}</h1>
           <p className="text-sm muted">
-            {s.monitored.length} sources surveillées ({ok} consultées avec succès lors du dernier passage) · collecte toutes les heures · dernière exécution {fmtDate(meta?.last_run?.finished, true)}.
+            {s.monitored.length} sources surveillées ({ok} consultées avec succès lors du dernier passage{down ? `, ${down} inaccessible${down > 1 ? "s" : ""}` : ""}) · collecte toutes les heures · dernière exécution {fmtDate(meta?.last_run?.finished, true)}.
           </p>
         </div>
         <RefreshButton onDone={onRefreshed} />
@@ -25,16 +32,20 @@ export default function Sources({ cc, version, onRefreshed }: { cc: CC; version:
       <Section title="Sources surveillées automatiquement">
         <div className="scroll-x">
           <table className="data min-w-[760px]">
-            <thead><tr><th>Source</th><th>Méthode</th><th>Dernier passage</th><th>Annonces lues</th><th>Offres retenues (total)</th><th>État</th></tr></thead>
+            <thead><tr><th>Source</th><th>Méthode</th><th>Dernier passage</th><th>Dernière collecte réussie</th><th>Annonces lues</th><th>Offres retenues (total)</th><th>État</th></tr></thead>
             <tbody>
               {s.monitored.map((m) => (
                 <tr key={m.id}>
                   <td>{m.home ? <a className="font-semibold hover:underline" href={m.home} target="_blank" rel="noreferrer">{m.name}</a> : <b>{m.name}</b>}</td>
                   <td className="text-xs muted">{{ prospective: "API JSON publique (prospective.ch)", workday: "API JSON publique (Workday)", html_list: "Page de liste HTML", pdf_links: "Annonces PDF", page_sections: "Page de projets", verification: "Re-vérification des pages officielles" }[m.type] || m.type}</td>
                   <td className="whitespace-nowrap">{m.last_check ? ago(m.last_check) : "—"}</td>
+                  <td className="whitespace-nowrap">{m.last_success ? fmtDate(m.last_success, true) : "—"}</td>
                   <td className="tabular-nums">{m.items ?? "—"}</td>
                   <td className="tabular-nums">{m.offers_total}</td>
-                  <td>{m.ok ? <span className="chip chip-ok"><Icon name="check" size={12} /> OK</span> : m.ok === false ? <span className="chip chip-bad" title={m.error || ""}>Échec</span> : <span className="chip">—</span>}{m.error && <div className="text-xs text-[var(--color-bad)] mt-1 max-w-[260px]">{m.error}</div>}</td>
+                  <td>{m.state && STATE[m.state] ? <span className={STATE[m.state][0]} title={m.detail || m.error || ""}>{m.state === "ok" && <Icon name="check" size={12} />} {STATE[m.state][1]}</span> : m.ok ? <span className="chip chip-ok"><Icon name="check" size={12} /> OK</span> : m.ok === false ? <span className="chip chip-bad" title={m.error || ""}>Échec</span> : <span className="chip">—</span>}
+                    {m.pc_only && <div className="text-xs muted mt-1 max-w-[260px]">Collectée par l'ordinateur (refusée aux serveurs GitHub)</div>}
+                    {m.state === "aucune_annonce" && m.detail && <div className="text-xs muted mt-1 max-w-[260px]">{m.detail}</div>}
+                    {m.error && <div className="text-xs text-[var(--color-bad)] mt-1 max-w-[260px]">{m.error}</div>}</td>
                 </tr>
               ))}
             </tbody>

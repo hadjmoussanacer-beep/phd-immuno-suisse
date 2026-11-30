@@ -68,7 +68,7 @@ PHD_REQUIRED = re.compile(
 PHD_REQUIRED_STRONG = re.compile(
     r"(ph\.?\s?d\.?\s*(degree|in|is required|required|holder|or equivalent|or md|/md|completed|obtained)|"
     r"(hold|have|completed|obtained|awarded|possess)\s+(a|your)\s+(ph\.?\s?d|doctora)|doctoral degree|doctorate in|"
-    r"titulaire d'un doctorat|doctorat (en|obtenu|exige|requis|de|dans)|docteur (en|es|d'universite)|"
+    r"titulaire d'un doctorat|doctorat (en|obtenu|exige|requis|de|dans|a minima)|niveau 8|docteur (en|es|d'universite)|"
     r"abgeschlossene[nr]? (promotion|doktorat)|promotion in|doktorat in|dottorato di ricerca|"
     r"postdoctoral experience|within \d+ years (of|after) (your )?(ph\.?\s?d|doctora)|recent(ly)? (ph\.?\s?d|doctora))",
     re.I,
@@ -177,7 +177,8 @@ def postdoc_status(title: str, text: str = "") -> tuple[str, str]:
     if FUNDING_ONLY.search(head):
         return "a_verifier", "financement du poste à confirmer (bourse à obtenir par le candidat ?)"
     if b and not PAID_SIGNAL.search(b):
-        return "a_verifier", "rémunération / contrat non mentionnés dans l'annonce"
+        # l'absence de salaire ou de durée n'est pas un motif suffisant pour écarter un vrai poste postdoctoral
+        return "postdoc", "intitulé postdoctoral (rémunération et contrat non précisés dans l'annonce : à demander au laboratoire)"
     return "postdoc", "intitulé postdoctoral"
 
 

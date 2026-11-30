@@ -9,6 +9,7 @@ import shutil
 
 from .common import COUNTRY_NAMES, WEB_DATA, now_iso, today, web_data
 from .classify import publishable
+from .pipeline import AGGREGATORS, is_aggregator_url
 from .sources import SOURCES, SOURCES_NOT_COLLECTED
 
 LIGHT_EXCLUDE = {"text_original", "text_fr", "relevance", "translation_hash"}
@@ -79,6 +80,13 @@ def export_all(con, cc: str = "ch"):
         verified = r["status"] == "active" and (now - lv) < dt.timedelta(hours=48)
         o.setdefault("country", cc)
         o.setdefault("currency", "EUR" if cc == "fr" else "CHF")
+        # lien officiel privilégié : page de l'établissement plutôt que l'agrégateur qui relaie l'annonce
+        official = next((s["url"] for s in srcs.get(r["id"], []) if s["id"] not in AGGREGATORS and s["id"] != "manuel"
+                         and not is_aggregator_url(s["url"])), None)
+        if official and is_aggregator_url(o.get("url")):
+            o["aggregator_url"], o["url"] = o.get("url"), official
+        if official and (not o.get("apply_url") or is_aggregator_url(o.get("apply_url"))):
+            o["apply_url"] = official
         o.update({
             "id": r["id"], "status": r["status"], "first_seen": r["first_seen"], "last_seen": r["last_seen"],
             "last_verified": r["last_verified"], "last_changed": r["last_changed"],
@@ -107,7 +115,14 @@ def export_all(con, cc: str = "ch"):
     for r in con.execute("SELECT * FROM source_status ORDER BY rowid"):
         d = dict(r)
         prev = st.get(r["source_id"], {})
+        if d.get("state") == "ordinateur":  # passage GitHub sans appel : on garde le dernier résultat réel
+            d = dict(prev, state_ci="ordinateur", ts=prev.get("ts") or r["ts"]) if prev else d
+            st[r["source_id"]] = d
+            continue
         d["last_success"] = r["ts"] if r["ok"] else prev.get("last_success")
+        d["last_with_offers"] = r["ts"] if (r["ok"] and r["items"]) else prev.get("last_with_offers")
+        if not d.get("state"):
+            d["state"] = "inaccessible" if not r["ok"] else ("ok" if r["items"] else "aucune_offre")
         st[r["source_id"]] = d
     monitored = []
     for s in sources + [{"id": "manuel", "name": names["manuel"], "type": "verification", "home": None}]:
@@ -115,7 +130,9 @@ def export_all(con, cc: str = "ch"):
         n_off = con.execute("SELECT COUNT(DISTINCT offer_id) c FROM offer_sources WHERE source_id=?", (s["id"],)).fetchone()["c"]
         monitored.append({"id": s["id"], "name": s["name"], "type": s["type"], "home": s.get("home") or s.get("url"),
                           "ok": bool(d.get("ok")) if d else None, "last_check": d.get("ts"), "last_success": d.get("last_success"),
-                          "items": d.get("items"), "error": d.get("error"), "offers_total": n_off, "duration": d.get("duration")})
+                          "items": d.get("items"), "error": d.get("error"), "offers_total": n_off, "duration": d.get("duration"),
+                          "state": d.get("state") or ("ok" if s["id"] == "manuel" else None), "detail": d.get("detail"),
+                          "last_with_offers": d.get("last_with_offers"), "pc_only": bool(s.get("pc_only")) or d.get("state_ci") == "ordinateur"})
     errors = [dict(r) for r in con.execute("SELECT ts, source_id, url, message FROM errors ORDER BY id DESC LIMIT 60")]
     rej = con.execute("SELECT reason, COUNT(*) c FROM rejected GROUP BY reason ORDER BY c DESC LIMIT 15").fetchall()
     runs = [dict(r) for r in con.execute("SELECT id, started, finished, trigger, stats FROM runs ORDER BY id DESC LIMIT 30")]

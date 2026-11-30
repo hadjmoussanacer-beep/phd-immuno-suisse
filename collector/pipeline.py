@@ -79,7 +79,89 @@ def db(cc: str | None = None) -> sqlite3.Connection:
     con = sqlite3.connect(db_path(cc or CTX["cc"]))
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(source_status)")}
+    for col in ("state", "detail"):
+        if col not in cols:
+            con.execute(f"ALTER TABLE source_status ADD COLUMN {col} TEXT")
     return con
+
+
+# Agrégateurs et portails de relais : le lien de l'établissement (site officiel) leur est toujours préféré
+AGGREGATORS = {"jobsch", "jobup", "myscience", "nature", "jobsacuk", "fr_csp", "fr_sfi", "fr_nature", "fr_jobsacuk",
+               "fr_francetravail"}
+AGGREGATOR_HOSTS = ("jobs.ch", "jobup.ch", "myscience.", "nature.com", "jobs.ac.uk", "choisirleservicepublic.gouv.fr",
+                    "francetravail.fr", "immunology.fr", "application-service-api.")
+
+
+def is_aggregator_url(u: str | None) -> bool:
+    return bool(u) and any(h in u for h in AGGREGATOR_HOSTS)
+
+
+# ---------------------------------------------------------------- décisions de revue individuelle
+
+def review_decisions() -> dict[str, dict]:
+    """Décisions prises après examen individuel d'une offre (collector/review_decisions.json), indexées par URL.
+    « exclure » : retirée (hors immunologie, hors pays, doublon…) ; « verifie » : publiée au niveau indiqué."""
+    p = Path(__file__).with_name("review_decisions.json")
+    if not p.exists():
+        return {}
+    out = {}
+    for e in json.loads(p.read_text(encoding="utf-8")):
+        if e.get("country", CTX["cc"]) != CTX["cc"]:
+            continue
+        for u in e.get("urls", []):
+            out[u] = e
+    return out
+
+
+def cached_decisions() -> dict:
+    k = "decisions_" + CTX["cc"]
+    if k not in CTX:
+        CTX[k] = review_decisions()
+    return CTX[k]
+
+
+def decision_for(con, oid: str, obj: dict, decisions: dict) -> dict | None:
+    urls = {obj.get("url"), obj.get("apply_url")} | {r["url"] for r in con.execute(
+        "SELECT url FROM offer_sources WHERE offer_id=?", (oid,))}
+    for u in urls:
+        if u and u in decisions:
+            return decisions[u]
+    return None
+
+
+def remove_offer(con, store, oid: str, reason: str):
+    """Retire une offre (conservée dans la table « purged » avec le motif). Les comptes et suivis ne sont pas touchés."""
+    row = store.offers.get(oid)
+    d = row["obj"] if row else {}
+    con.execute("INSERT OR REPLACE INTO purged(id,title,institution,status,reason,ts) VALUES(?,?,?,?,?,?)",
+                (oid, d.get("title"), d.get("institution"), row["status"] if row else None, reason, now_iso()))
+    for t, col in (("offers", "id"), ("offer_sources", "offer_id"), ("offer_history", "offer_id"), ("notifications", "offer_id")):
+        con.execute(f"DELETE FROM {t} WHERE {col}=?", (oid,))
+    store.offers.pop(oid, None)
+    store.url_map = {u: o for u, o in store.url_map.items() if o != oid}
+
+
+def apply_decision(con, store, oid: str, decisions: dict) -> bool:
+    """Applique la décision de revue individuelle ; renvoie False si l'offre a été retirée."""
+    row = store.offers.get(oid)
+    if not row:
+        return False
+    dec = decision_for(con, oid, row["obj"], decisions)
+    if not dec:
+        return True
+    if dec["decision"] == "exclure":
+        remove_offer(con, store, oid, f"Revue individuelle du {dec['reviewed']} : {dec['reason']}")
+        return False
+    obj = row["obj"]
+    obj.update(dec.get("fields") or {})
+    obj["job_level"] = dec.get("job_level", "postdoc")
+    obj["level_reason"] = f"Vérifiée individuellement le {dec['reviewed']} : {dec['reason']}"
+    obj["review_note"] = obj["level_reason"]
+    # les réserves dynamiques (lien cassé, date limite) restent gérées par les statuts de re-vérification
+    keep = [r for r in (obj.get("review_reasons") or []) if r.startswith("lien de candidature non fonctionnel")]
+    apply_review(store, oid, keep, {})
+    return True
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -419,6 +501,11 @@ class Store:
         self.url_map = {r["url"]: r["offer_id"] for r in con.execute("SELECT url, offer_id FROM offer_sources")}
 
     def find_duplicate(self, o: dict) -> str | None:
+        uid = re.search(r"/detail/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", o.get("url", ""))
+        if uid:  # jobs.ch et jobup.ch publient la même annonce (même identifiant) en plusieurs langues
+            for u, oid in self.url_map.items():
+                if uid.group(1) in u and oid in self.offers:
+                    return oid
         nt = norm_title(o["title"])
         dkey = nt + "|" + (o.get("institution") or "")
         for oid, row in self.offers.items():
@@ -555,12 +642,13 @@ def offer_expired(o: dict, item: dict) -> str | None:
     return None
 
 
-def verification_issues(http: Http, o: dict) -> list[str]:
+def verification_issues(http: Http, o: dict, src_id: str | None = None) -> list[str]:
     """Contrôles avant publication : fraîcheur de l'annonce et fonctionnement du lien officiel de candidature.
     Renvoie la liste des réserves (l'offre est alors classée « À vérifier »)."""
     issues = []
     pub = o.get("date_published")
-    if pub and not o.get("deadline"):
+    # une annonce ancienne mais toujours listée sur le site officiel de l'établissement est considérée comme active
+    if pub and not o.get("deadline") and (src_id in AGGREGATORS or src_id is None or src_id == "manuel"):
         try:
             age = (today() - dt.date.fromisoformat(pub[:10])).days
             if age > STALE_DAYS:
@@ -666,9 +754,21 @@ def recheck_existing(con, store: "Store") -> int:
     dans « À vérifier ». Garantit que l'erreur « offres de doctorat publiées » ne peut pas se reproduire."""
     removed = 0
     ts = now_iso()
+    decisions = review_decisions()
     for oid, row in list(store.offers.items()):
         d = row["obj"]
         if row["status"] == "archived":
+            continue
+        if not apply_decision(con, store, oid, decisions):
+            removed += 1
+            continue
+        if decision_for(con, oid, d, decisions):
+            store._save(oid)
+            continue
+        loc_seg = " ".join(re.findall(r"/job/([^/]+)/", (d.get("url") or "") + " " + (d.get("apply_url") or "")))
+        if CTX["cc"] == "ch" and loc_seg and NON_SWISS.search(strip_accents(loc_seg.replace("-", " "))):
+            remove_offer(con, store, oid, f"Poste situé hors de Suisse ({loc_seg}) d'après l'URL officielle")
+            removed += 1
             continue
         if d.get("title") and "&" in d["title"]:
             d["title"] = clean_ws(html_lib.unescape(d["title"]))
@@ -731,6 +831,10 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
             return oid
     elif recently_rejected(con, url):
         return None
+    dec = cached_decisions().get(url)
+    if dec and dec["decision"] == "exclure":
+        reject(con, item, f"Revue individuelle : {dec['reason']}", src["id"])
+        return None
     verdict, why = postdoc_status(item["title"], "")
     # rejet immédiat sur l'intitulé : doctorat, stage/formation/bourse, poste permanent ou technique
     if verdict == "rejet" and not why.startswith(("pas un emploi postdoctoral", "doctorat non exigé")):
@@ -764,7 +868,7 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
     if expired:
         reject(con, item, expired, src["id"])
         return None
-    review += verification_issues(http, o)
+    review += verification_issues(http, o, src["id"])
     if CTX["cc"] == "fr":
         # France : on écarte les offres situées ailleurs (le tableau de la SFI publie aussi le Québec, la Belgique…)
         head = strip_accents(" ".join([item.get("city") or "", str(item.get("country") or ""), title, (item.get("text") or "")[:1500]]))
@@ -794,6 +898,8 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
     oid, is_new = store.upsert(o, src["id"], ts)
     store.add_source(oid, src["id"], url, ts)
     apply_review(store, oid, review, o)
+    if not apply_decision(con, store, oid, cached_decisions()):
+        return None
     stats["candidates"] += 1
     if is_new:
         stats["new"] += 1
@@ -1025,6 +1131,9 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
             # API Workday : HTTP 429 systématique depuis les serveurs GitHub -> collectée par l'ordinateur (tâche
             # horaire) ; on ne la sollicite pas inutilement et ses offres ne sont pas considérées comme disparues
             log.info("Source %-10s : collectée depuis l'ordinateur (refusée aux serveurs GitHub)", src["id"])
+            con.execute("INSERT INTO source_status(run_id,source_id,ok,items,candidates,new,error,duration,ts,state,detail) "
+                        "VALUES(?,?,?,?,?,?,?,?,?,?,?)", (run_id, src["id"], None, None, 0, 0, None, 0, now_iso(), "ordinateur",
+                                                          "Refusée aux serveurs GitHub (HTTP 429) : collectée par la tâche horaire de l'ordinateur"))
             continue
         t0 = time.time()
         stats = {"candidates": 0, "new": 0}
@@ -1057,12 +1166,23 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
         totals["items"] += len(items)
         totals["candidates"] += stats["candidates"]
         totals["new"] += stats["new"]
-        con.execute("INSERT INTO source_status(run_id,source_id,ok,items,candidates,new,error,duration,ts) VALUES(?,?,?,?,?,?,?,?,?)",
+        diag = src.pop("_diag", None)
+        if err:
+            state, detail = "inaccessible", err
+        elif items:
+            state, detail = "ok", f"{len(items)} annonce(s) candidate(s) lue(s)"
+        elif diag is not None and diag["links"] == 0:
+            state, detail = "aucune_annonce", ("Page consultée mais aucune annonce listée (recherche vide ou page modifiée) : "
+                                               + " | ".join(diag["empty_pages"]))[:500]
+        else:
+            state, detail = "aucune_offre", "Source consultée : annonces présentes, mais aucune ne correspond au périmètre"
+        con.execute("INSERT INTO source_status(run_id,source_id,ok,items,candidates,new,error,duration,ts,state,detail) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                     (run_id, src["id"], int(err is None), len(items), stats["candidates"], stats["new"], err,
-                     round(time.time() - t0, 1), now_iso()))
+                     round(time.time() - t0, 1), now_iso(), state, detail))
         con.commit()
-        log.info("Source %-10s : %3d items, %2d retenues, %2d nouvelles %s", src["id"], len(items), stats["candidates"],
-                 stats["new"], ("— " + err) if err else "")
+        log.info("Source %-10s : %3d items, %2d retenues, %2d nouvelles [%s] %s", src["id"], len(items), stats["candidates"],
+                 stats["new"], state, ("— " + err) if err else ("— " + detail if state == "aucune_annonce" else ""))
     if not only or "manuel" in only:
         t0 = time.time()
         stats = {"candidates": 0, "new": 0}

@@ -133,6 +133,7 @@ export type SourceInfo = {
   monitored: {
     id: string; name: string; type: string; home: string | null; ok: boolean | null; last_check: string | null;
     last_success: string | null; items: number | null; error: string | null; offers_total: number; duration: number | null;
+    state?: "ok" | "aucune_offre" | "aucune_annonce" | "inaccessible" | null; detail?: string | null; last_with_offers?: string | null; pc_only?: boolean;
   }[];
   not_collected: { id: string; name: string; home: string; reason: string; advice: string }[];
   errors: { ts: string; source_id: string; url: string; message: string }[];
