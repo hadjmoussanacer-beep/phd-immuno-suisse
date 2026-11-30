@@ -26,13 +26,13 @@ export default function Stats({ cc, version }: { cc: CC; version: number }) {
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Statistiques – {C.name}</h1>
-      <p className="text-sm muted">{live.length} opportunités actives · {meta.counts.labs} laboratoires · {meta.counts.contacts_verified_offers + meta.counts.contacts_verified_labs} adresses professionnelles vérifiées · {meta.counts.directors} responsables / directeurs identifiés.</p>
+      <p className="text-sm muted">{live.length} emplois postdoctoraux actifs · {meta.counts.labs} laboratoires · {meta.counts.contacts_verified_offers + meta.counts.contacts_verified_labs} adresses professionnelles vérifiées · {meta.counts.directors} responsables d'équipe identifiés.</p>
       <div className="grid lg:grid-cols-2 gap-4">
         <Section title={`Offres par ${C.geoLabel.toLowerCase()}`}><BarList items={count(live, geo)} onPick={(l) => filt("geo", l)} /></Section>
         <Section title="Offres par domaine scientifique"><BarList items={count(live, (o) => o.domains)} onPick={(l) => filt("domaine", l)} max={10} /></Section>
         <Section title="Offres par établissement"><BarList items={count(live, (o) => o.institution)} onPick={(l) => filt("etab", l)} max={12} /></Section>
         <Section title="Offres par laboratoire"><BarList items={count(live, (o) => o.lab)} max={12} /></Section>
-        {cc === "fr" && <Section title="Offres par type de financement"><BarList items={count(live, (o) => (o.funding_types || []).length ? o.funding_types : ["Non précisé"])} /></Section>}
+        <Section title="Emplois par type de contrat"><BarList items={count(live, (o) => [(o.contract_type || "Non précisé").split(",")[0]])} /></Section>
         {cc === "fr" && <Section title="Offres par département"><BarList items={count(live, (o) => o.department)} max={12} /></Section>}
         <Section title={`Laboratoires par ${C.geoLabel.toLowerCase()}`}><BarList items={count(labs || [], (l) => geo(l) || l.city)} /></Section>
         <Section title="Laboratoires par établissement"><BarList items={count(labs || [], (l) => l.institution)} max={12} /></Section>

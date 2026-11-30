@@ -9,7 +9,7 @@ import { Icon } from "./ui";
 /** Navigation identique dans les deux espaces pays (préfixe /ch ou /fr). */
 const NAV = [
   { to: "", label: "Tableau de bord", short: "Accueil", icon: "home" },
-  { to: "/offres", label: "Offres et appels", short: "Offres", icon: "list" },
+  { to: "/offres", label: "Emplois postdoctoraux", short: "Emplois", icon: "list" },
   { to: "/nouveautes", label: "Nouveautés", short: "Nouveau", icon: "spark" },
   { to: "/laboratoires", label: "Laboratoires", short: "Labos", icon: "flask" },
   { to: "/carte", label: "Carte", short: "Carte", icon: "map" },
@@ -135,8 +135,8 @@ export function Layout({ cc, path, children, onRefreshed, version }: { cc: CC | 
         <a href="#/" className="flex items-center gap-2.5 px-5 h-16 border-b hair no-underline text-inherit">
           <img src="./icons/icon.svg" alt="" className="w-8 h-8 rounded-lg" />
           <div className="leading-tight">
-            <div className="font-bold tracking-tight">PhD Immuno Europe</div>
-            <div className="text-[11px] subtle">Doctorats en immunologie</div>
+            <div className="font-bold tracking-tight">Postdoc Immuno Europe</div>
+            <div className="text-[11px] subtle">Emplois postdoctoraux en immunologie</div>
           </div>
         </a>
         {cc && (

@@ -1,82 +1,13 @@
 [
   {
-    "url": "https://imcbio-phdprogram.unistra.fr/",
-    "title": "IMCBio International PhD Program (Université de Strasbourg) – appel 2027",
-    "kind": "programme",
-    "institution": "IMCBio – Université de Strasbourg",
-    "city": "Strasbourg",
-    "lab": "Graduate school IMCBio (IGBMC, IBMC, IPHC…) – projets listés sur la page de l'appel",
-    "domains": ["Biologie cellulaire et moléculaire (immunologie)", "Immunologie fondamentale et clinique"],
-    "note": "Programme doctoral international (et non poste dans un laboratoire précis). Les projets disponibles sont listés sur la page de l'appel ; les candidats les mieux classés obtiennent une bourse IMCBio.",
-    "fields": {
-      "deadline": "2027-01-24",
-      "deadline_note": "« Call is open from Nov. 23, 2026 (…) to Jan. 24, 2027, 6 p.m. (Paris time) » ; inscription jusqu'au 17 janvier 2027",
-      "funded": true,
-      "funding": "Bourses IMCBio attribuées aux candidats les mieux classés",
-      "funding_types": ["Contrat doctoral public"],
-      "funding_status": "financé",
-      "experience_level": "débutant (Master)"
-    }
-  },
-  {
-    "url": "https://www.institutimagine.org/en/international-doctoral-program-856",
-    "title": "Institut Imagine – International Doctoral Program (PPU-Imagine)",
-    "kind": "programme",
-    "category": "prochaine",
-    "institution": "Institut Imagine",
+    "title": "Postdoctoral Position in the Humoral Immunology Unit, Institut Pasteur",
+    "url": "https://research.pasteur.fr/en/job/postdoctoral-position-in-the-humoral-immunology-unit-institut-pasteur/",
+    "institution": "Institut Pasteur",
+    "lab": "Unité d'immunologie humorale (Département d'immunologie)",
     "city": "Paris",
-    "lab": "Programme doctoral international de l'Institut Imagine",
-    "domains": ["Immunologie fondamentale et clinique", "Maladies auto-immunes"],
-    "note": "Appel pour la rentrée d'octobre 2027 clôturé le 16 novembre 2026 (réservé aux titulaires d'un Master obtenu hors de France). Le prochain appel n'est pas encore publié.",
-    "fields": {
-      "deadline_note": "Appel 2027 : du 1er octobre au 16 novembre 2026 (clos). Prochain appel : date non encore publiée — à surveiller.",
-      "experience_level": "débutant (Master)"
-    }
-  },
-  {
-    "url": "https://training.institut-curie.org/article/applying-for-a-phd",
-    "title": "Institut Curie – candidater à un doctorat (programme international et contacts des équipes)",
-    "kind": "programme",
-    "institution": "Institut Curie",
-    "city": "Paris",
-    "lab": "Institut Curie Advanced Training – doctorat",
-    "domains": ["Immuno-oncologie / immunologie tumorale", "Immunologie fondamentale et clinique"],
-    "note": "Page officielle expliquant comment candidater à un doctorat à l'Institut Curie (programme international et candidatures auprès des équipes, dont l'unité Immunité & Cancer U932 de l'annuaire).",
-    "fields": {"experience_level": "débutant (Master)"}
-  },
-  {
-    "url": "https://www.anrt.asso.fr/fr/accueil-cifre",
-    "title": "Thèses CIFRE (ANRT) – dispositif de financement de doctorat en entreprise",
-    "kind": "financement",
-    "institution": "ANRT",
-    "city": "Paris",
-    "lab": "Dispositif CIFRE (convention entreprise – laboratoire – doctorant)",
-    "domains": ["Immunologie translationnelle", "Thérapie cellulaire et génique"],
-    "note": "Dispositif permanent : une entreprise recrute un doctorant en CDD ou CDI pour 3 ans, en partenariat avec un laboratoire public. Les offres CIFRE elles-mêmes sont publiées sur l'espace ANRT (connexion requise), sur ABG et sur les sites des entreprises.",
-    "fields": {
-      "deadline_note": "Dispositif ouvert toute l'année (dépôt par l'entreprise)",
-      "funding_types": ["Thèse CIFRE", "Financement industriel"],
-      "funding_status": "financé",
-      "funded": true,
-      "cifre": true,
-      "duration": "3 ans"
-    }
-  },
-  {
-    "url": "https://www.ligue-cancer.net/sites/default/files/call-to-projects/2026-04/contrat-doctoral_0.pdf",
-    "title": "Ligue contre le cancer – allocations doctorales (contrats doctoraux en cancérologie, dont immuno-oncologie)",
-    "kind": "financement",
-    "category": "prochaine",
-    "institution": "Ligue contre le cancer",
-    "city": "Paris",
-    "lab": "Appel à candidatures « contrat doctoral » de la Ligue",
-    "domains": ["Immuno-oncologie / immunologie tumorale"],
-    "status_hint": "uncertain",
-    "status_reason": "Appel 2026 clos (dépôt du 2 mai au 11 juin 2026). L'édition 2027 n'est pas encore publiée : à surveiller au printemps 2027.",
-    "fields": {
-      "deadline_note": "Édition 2026 : dépôt du 2 mai au 11 juin 2026 (clos). Édition 2027 non encore publiée.",
-      "funding_types": ["Fondation / association"],
-      "funding_status": "à obtenir"
-    }
+    "domains": ["Immunologie moléculaire et cellulaire", "Maladies infectieuses", "Vaccinologie"],
+    "found_via": "Recherche web ciblée (EURAXESS, agrégateurs) puis vérification sur la page officielle research.pasteur.fr",
+    "note": "Offre vérifiée le 2026-11-30 sur la page officielle : date limite affichée « Application Deadline 01 Feb 2027 ». La page ne précise ni le type de contrat ni le salaire : à confirmer auprès du responsable avant de candidater.",
+    "fields": {"deadline": "2027-02-01"}
   }
 ]

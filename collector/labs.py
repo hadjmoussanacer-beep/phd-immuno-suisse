@@ -65,7 +65,7 @@ def _extract(html: str, url: str, pi: str, ts: str) -> tuple[bool, list[dict], s
     li = re.search(r"https?://(?:[a-z]{2,3}\.)?linkedin\.com/in/[A-Za-z0-9\-_%]+", html)
     if li:
         for c in contacts:
-            if c["role"].startswith("Responsable"):
+            if (c.get("role") or "").startswith("Responsable"):
                 c["linkedin"] = li.group(0)
                 break
     return pi_found, contacts, text
@@ -87,7 +87,7 @@ def _page_contacts(http: Http, url: str, pi: str, ts: str) -> tuple[bool, list[d
         heading = m.group(1)
     sur = _surname(pi or heading or "")
     # e-mail du responsable absent : on suit au plus deux liens « membres / équipe / contact » du même site
-    if not any(c["role"].startswith("Responsable") for c in contacts):
+    if not any((c.get("role") or "").startswith("Responsable") for c in contacts):
         s = BeautifulSoup(html, "lxml")
         host = urlparse(r.url).netloc
         nxt = []
@@ -181,12 +181,12 @@ def attach_lab_contacts(con, store):
     labs = [json.loads(r["data"]) for r in con.execute("SELECT data FROM labs")]
     idx = []
     for L in labs:
-        s = _surname(L.get("pi", ""))
+        s = _surname(L.get("pi") or "")
         if s and len(s) > 3:
             idx.append((s, L))
     for oid, row in store.offers.items():
         o = row["obj"]
-        blob = strip_accents(" ".join([o.get("title", ""), o.get("lab") or "", o.get("text_original", "")[:5000]])).lower()
+        blob = strip_accents(" ".join([o.get("title") or "", o.get("lab") or "", (o.get("text_original") or "")[:5000]])).lower()
         matched = []
         for s, L in idx:
             if re.search(rf"\b{re.escape(s)}\b", blob) and (L.get("institution") == o.get("institution") or (o.get("city") and o.get("city") == L.get("city"))):
@@ -195,10 +195,10 @@ def attach_lab_contacts(con, store):
         known = {c.get("email") for c in o.get("contacts", []) if c.get("email")}
         for L in matched:
             for c in L.get("contacts", []):
-                if c.get("email") and c["email"] not in known and c["role"].startswith("Responsable"):
+                if c.get("email") and c["email"] not in known and (c.get("role") or "").startswith("Responsable"):
                     c2 = dict(c)
                     c2["verification"] = f"Coordonnées relevées sur la page officielle du laboratoire ({L['name']})"
                     o.setdefault("contacts", []).append(c2)
                     known.add(c["email"])
                     # retire l'entrée « PI sans e-mail » correspondante
-                    o["contacts"] = [x for x in o["contacts"] if not (not x.get("email") and x.get("name") and _surname(x["name"]) == _surname(L.get("pi", "")))]
+                    o["contacts"] = [x for x in o["contacts"] if not (not x.get("email") and x.get("name") and _surname(x["name"]) == _surname(L.get("pi") or ""))]

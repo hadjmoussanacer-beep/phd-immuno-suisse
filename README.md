@@ -1,17 +1,27 @@
-# PhD Immuno Europe — veille des doctorats en immunologie (Suisse et France)
+# Postdoc Immuno Europe — veille des emplois postdoctoraux en immunologie (Suisse et France)
 
-Site en ligne : **https://hadjmoussanacer-beep.github.io/phd-immuno-suisse/** (adresse conservée pour ne pas casser l'application installée).
+Site en ligne : **https://hadjmoussanacer-beep.github.io/phd-immuno-suisse/** (adresse et nom de dépôt historiques conservés
+pour ne pas casser l'application installée ni les comptes).
+
+> **Périmètre (depuis le 2026-11-30) : emplois postdoctoraux rémunérés uniquement.** Intitulés recherchés : Postdoctoral
+> Researcher / Fellow / Scientist / Research Associate / Research Position, Postdoc in Immunology, chercheur·e postdoctoral·e,
+> chercheur·e contractuel·le titulaire d'un doctorat, Research Scientist lorsque le doctorat est exigé et que le profil est
+> postdoctoral. **Exclus** : PhD student/candidate/position, doctoral student/candidate, doctorat, thèse, contrat doctoral,
+> CIFRE, programmes et financements doctoraux, stages, masters, formations, bourses qui ne sont pas un emploi. La mention
+> « PhD required » est un critère favorable, jamais un motif de rejet. Les 22 offres de doctorat enregistrées à tort ont été
+> purgées (liste conservée dans la table `purged` de chaque base).
 
 Deux **espaces strictement séparés** — 🇨🇭 Suisse (accents rouges, CHF, cantons) et 🇫🇷 France (accents bleus, euros, régions et
-départements) — avec pour chacun : tableau de bord, offres classées par catégorie (ouvertes, prochaines ouvertures,
-programmes doctoraux, bourses et financements, à confirmer, archives), nouveautés, laboratoires, carte, statistiques,
-suivi des candidatures et sources. Seule la page d'accueil permet une recherche simultanée, dont les résultats restent
-présentés pays par pays. Collectes, bases, verrous, exports et notifications sont indépendants par pays.
+départements) — avec pour chacun : tableau de bord, emplois classés en **Emplois vérifiés**, **À vérifier** (offre
+plausible mais ambiguë, raison affichée) et **Archives**, nouveautés, laboratoires, carte, statistiques, suivi des
+candidatures et sources. Seule la page d'accueil permet une recherche simultanée, dont les résultats restent présentés
+pays par pays. Collectes, bases, verrous, exports et notifications sont indépendants par pays.
 
-Plateforme de veille **automatisée** des offres de doctorat (PhD, doctorant·e, Doktorand·in, dottorando·a) en immunologie
-et domaines voisins (immuno-oncologie, infection, vaccinologie, auto-immunité, neuro-immunologie, allergie…) en Suisse :
-collecte horaire sur les portails officiels, vérification, contacts professionnels **relevés sur les sources officielles**,
-annuaire des laboratoires, suivi des candidatures, notifications, application mobile installable (PWA).
+Avant d'apparaître dans « Emplois vérifiés », chaque offre est contrôlée : emploi (et non formation), niveau postdoctoral,
+doctorat obtenu ou exigé, rémunération ou contrat mentionnés, thématique immunologique (immunologie, immunothérapie,
+immuno-oncologie, auto-immunité, inflammation, infectiologie, immunologie translationnelle), offre active (page
+officielle consultée, date limite non dépassée, pas de mention « poste pourvu »), lien officiel de candidature testé.
+À chaque collecte, les offres déjà enregistrées sont re-classées avec les règles en vigueur.
 
 > Aucune offre, adresse e-mail ou numéro n'est inventé : tout élément affiché provient littéralement d'une page officielle,
 > dont le lien et la date de vérification sont indiqués. Une information introuvable s'affiche « Non disponible ».
@@ -39,9 +49,9 @@ collector/            Collecte Python (requests + BeautifulSoup, API JSON publiq
   sources_fr.py       France : 11 sources surveillées + 12 sources documentées non collectables (ADUM, ABG, ANRT…)
   geo_fr.py           Régions, départements, villes et établissements français
   manual_offers_fr.json, labs_seed_fr.json   Appels/financements et annuaire des équipes françaises
-  pipeline.py         Filtrage PhD/postdoc, pertinence, Suisse, dédoublonnage, historique, expiration, archivage
+  pipeline.py         Filtrage postdoc (emploi rémunéré), pertinence, pays, vérifications, purge, dédoublonnage, archivage
   extract.py          Extraction (dates FR/EN/DE/IT, salaires CHF, durée, langues, contacts littéraux)
-  classify.py         Doctorat vs postdoc, score immunologie, domaines, géolocalisation (canton, coordonnées)
+  classify.py         Niveau postdoctoral (postdoc / à vérifier / rejet), score immunologie, domaines, géolocalisation
   score.py            Score /100 transparent (manquant ≠ défavorable)
   labs.py             Annuaire : re-vérification des pages officielles des laboratoires (hebdomadaire)
   translate.py        Traduction hors-ligne vers le français (Argos Translate), original conservé
@@ -65,7 +75,7 @@ chaque collecte) : il fonctionne identiquement en local, hors connexion (PWA) et
 1. Chaque heure, chaque source est interrogée (robots.txt respecté, ≥ 2 s entre requêtes par domaine, aucune
    protection anti-bot contournée). Pages de liste HTML, API JSON publiques (prospective.ch pour UZH/Berne/Insel,
    Workday pour Roche/Novartis/CSL), annonces PDF (IRB), pages de projets (EPFL EDBB/EDMS).
-2. Les intitulés de doctorat sont retenus, les postdocs/postes techniques/stages écartés ; la page de l'annonce est
+2. Les intitulés postdoctoraux sont retenus ; doctorats, stages, formations, postes permanents ou techniques écartés ; la page de l'annonce est
    téléchargée, la pertinence immunologique évaluée (seuil), la localisation suisse vérifiée.
 3. Extraction des champs, **contacts relevés tels quels** sur la page (nom associé seulement s'il figure sur la page),
    rapprochement avec l'annuaire des laboratoires (e-mail du PI publié sur la page du labo).

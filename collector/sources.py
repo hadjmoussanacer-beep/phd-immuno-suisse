@@ -14,7 +14,7 @@ from urllib.parse import urljoin, quote_plus
 
 from bs4 import BeautifulSoup
 
-from .classify import PHD_RE
+from .classify import listing_candidate
 from .common import Http, clean_ws, looks_blocked
 from .extract import html_to_text, strip_accents
 
@@ -34,7 +34,7 @@ def _check(r, url):
 # ---------------------------------------------------------------- adaptateurs
 
 def html_list(http: Http, src: dict) -> list[dict]:
-    """Page(s) de liste HTML : on garde les liens dont l'intitulé évoque un doctorat."""
+    """Page(s) de liste HTML : on garde les liens dont l'intitulé évoque un postdoc ou un poste de chercheur."""
     items, seen = [], set()
     urls = src["urls"] if "urls" in src else [src["url"]]
     link_rx = re.compile(src["link"], re.I)
@@ -63,7 +63,7 @@ def html_list(http: Http, src: dict) -> list[dict]:
                 if full in seen:
                     continue
                 seen.add(full)
-                if src.get("prefilter", True) and not PHD_RE.search(strip_accents(title)):
+                if src.get("prefilter", True) and not listing_candidate(title):
                     continue
                 items.append({"title": title[:300], "url": full, "listing_text": title})
             if found == 0:
@@ -82,7 +82,7 @@ def prospective(http: Http, src: dict) -> list[dict]:
         jobs = d.get("jobs", [])
         for j in jobs:
             title = clean_ws(j.get("title", ""))
-            if not PHD_RE.search(strip_accents(title)):
+            if not listing_candidate(title):
                 continue
             z = j.get("szas", {}) or {}
             parts = []
@@ -123,7 +123,7 @@ def workday(http: Http, src: dict) -> list[dict]:
     base = f"https://{src['tenant']}.{src['wd']}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{src['tenant']}/{src['site']}"
     items, seen = [], set()
-    for q in src.get("queries", ["PhD"]):
+    for q in src.get("queries", ["Postdoctoral"]):
         off = 0
         while off < 200:
             r = http.post(api + "/jobs", json={"appliedFacets": {}, "limit": 20, "offset": off, "searchText": q},
@@ -138,7 +138,7 @@ def workday(http: Http, src: dict) -> list[dict]:
                 seen.add(path)
                 title = clean_ws(p.get("title", ""))
                 loc = p.get("locationsText", "") or ""
-                if not PHD_RE.search(strip_accents(title)):
+                if not listing_candidate(title):
                     continue
                 items.append({"title": title, "url": f"{base}/{src['site']}{path}", "api_detail": api + path,
                               "city": loc, "listing_text": title + " " + loc})
@@ -177,7 +177,7 @@ def pdf_links(http: Http, src: dict) -> list[dict]:
         if not href.lower().endswith(".pdf"):
             continue
         name = href.rsplit("/", 1)[-1]
-        if not re.search(src.get("pdf_filter", r"ph\.?d|doctor"), name, re.I):
+        if not re.search(src.get("pdf_filter", r"post[-_ ]?doc"), name, re.I):
             continue
         out.append({"title": name, "url": href, "is_pdf": True, "listing_page": src["url"]})
     return out
@@ -229,7 +229,7 @@ def page_sections(http: Http, src: dict) -> list[dict]:
         if not rel["relevant"]:
             continue
         slug = re.sub(r"[^a-z0-9]+", "-", strip_accents(title).lower()).strip("-")[:60]
-        out.append({"title": title if PHD_RE.search(strip_accents(title)) else f"PhD – {title}", "url": f"{src['url']}#{slug}",
+        out.append({"title": title, "url": f"{src['url']}#{slug}",
                     "text": body + "\n\n" + src.get("context", ""), "html": None, "lab": (f"{lab} ({src.get('lab_suffix', '')})".replace(" ()", "") if lab else None),
                     "detail_fetched": True, "page_url": src["url"]})
     return out
@@ -239,11 +239,13 @@ ADAPTERS = {"page_sections": page_sections, "html_list": html_list, "prospective
 
 # ---------------------------------------------------------------- registre
 
-JOBS_CH_TERMS = ["phd immunology", "phd immunologie", "doktorand immunologie", "doctorant immunologie",
-                 "phd vaccine", "phd infection", "phd inflammation", "phd tumor immunology", "phd t cell",
-                 "phd antibody", "phd microbiology", "phd allergy", "doctoral immunology"]
-MYSCIENCE_TERMS = ["immunology", "immunologie", "immune", "vaccine", "infection", "inflammation", "T cell",
-                   "antibody", "allergy", "microbiology"]
+# jobs.ch / jobup.ch : la recherche à plusieurs mots renvoie souvent 0 résultat -> termes simples, l'immunologie
+# est ensuite vérifiée sur la page de l'annonce (score de pertinence)
+JOBS_CH_TERMS = ["postdoc", "postdoctoral", "post-doc", "immunology", "immunologie"]
+MYSCIENCE_TERMS = ["postdoc immunology", "postdoctoral immunology", "postdoc immune", "postdoc T cell",
+                   "postdoc cancer immunology", "postdoc infection", "postdoc inflammation", "postdoc vaccine",
+                   "postdoc antibody", "postdoc autoimmune"]
+JOBSACUK_TERMS = ["postdoctoral immunology", "postdoc immunology", "immunology", "immunotherapy", "inflammation"]
 
 SOURCES: list[dict] = [
     # ---- Universités / hôpitaux (ATS prospective.ch, API JSON publique)
@@ -256,11 +258,11 @@ SOURCES: list[dict] = [
     # ---- Pages de liste HTML
     {"id": "ethz", "name": "ETH Zurich – Jobs", "type": "html_list", "url": "https://jobs.ethz.ch/",
      "link": r"/job/view/", "home": "https://jobs.ethz.ch/", "institution": "ETH Zurich"},
-    {"id": "epfl", "name": "EPFL – Careers (recherche « PhD »)", "type": "html_list",
-     "url": "https://careers.epfl.ch/search/?q=phd&locale=en_US", "link": r"^/job/", "pages": 6,
+    {"id": "epfl", "name": "EPFL – Careers (recherche « postdoc »)", "type": "html_list",
+     "url": "https://careers.epfl.ch/search/?q=postdoc&locale=en_US", "link": r"^/job/", "pages": 6,
      "page_fmt": "{url}&startrow={row}", "page_size": 25, "home": "https://careers.epfl.ch/", "institution": "EPFL"},
-    {"id": "epfl_doc", "name": "EPFL – Careers (recherche « doctoral »)", "type": "html_list",
-     "url": "https://careers.epfl.ch/search/?q=doctoral&locale=en_US", "link": r"^/job/", "pages": 2,
+    {"id": "epfl_sci", "name": "EPFL – Careers (recherche « scientist »)", "type": "html_list",
+     "url": "https://careers.epfl.ch/search/?q=scientist&locale=en_US", "link": r"^/job/", "pages": 2,
      "page_fmt": "{url}&startrow={row}", "page_size": 25, "home": "https://careers.epfl.ch/", "institution": "EPFL"},
     {"id": "unibas", "name": "Université de Bâle – Stellenmarkt (inclut Swiss TPH, DBM, Biozentrum)", "type": "html_list",
      "url": "https://jobs.unibas.ch/?lang=en", "link": r"/offene-stellen/", "post": {"offset": "0", "limit": "300", "lang": "en"}, "home": "https://jobs.unibas.ch/",
@@ -270,18 +272,8 @@ SOURCES: list[dict] = [
      "link": r"wd_portal\.show_job", "home": "https://jobs.unige.ch/", "institution": "Université de Genève (UNIGE)",
      "prefilter": False},
     {"id": "irb", "name": "IRB Bellinzona – Join the team", "type": "pdf_links", "url": "https://irb.usi.ch/join-the-team/",
-     "pdf_filter": r"ph\.?d|doctor", "home": "https://irb.usi.ch/join-the-team/",
+     "pdf_filter": r"post[-_ ]?doc|scientist", "home": "https://irb.usi.ch/join-the-team/",
      "institution": "Institute for Research in Biomedicine (IRB), Bellinzona"},
-    {"id": "epfl_edbb", "name": "EPFL – EDBB : postes de doctorat ouverts", "type": "page_sections",
-     "url": "https://www.epfl.ch/education/phd/edbb-biotechnology-and-bioengineering/edbb-open-positions/",
-     "home": "https://www.epfl.ch/education/phd/edbb-biotechnology-and-bioengineering/edbb-open-positions/",
-     "institution": "EPFL", "lab_suffix": "EPFL",
-     "context": "EPFL Lausanne. Application through the EPFL doctoral program in Biotechnology and Bioengineering (EDBB)."},
-    {"id": "epfl_edms", "name": "EPFL – EDMS : postes de doctorat ouverts", "type": "page_sections",
-     "url": "https://www.epfl.ch/education/phd/edms-molecular-life-sciences/edms-open-positions/",
-     "home": "https://www.epfl.ch/education/phd/edms-molecular-life-sciences/edms-open-positions/",
-     "institution": "EPFL", "lab_suffix": "EPFL",
-     "context": "EPFL Lausanne. Application through the EPFL doctoral program in Molecular Life Sciences (EDMS)."},
     # ---- Agrégateurs
     {"id": "myscience", "name": "myScience.ch – emplois académiques", "type": "html_list",
      "urls": [f"https://www.myscience.ch/en/jobs?ctrl=1&r=all+regions&d=all+fields&q={quote_plus(t)}" for t in MYSCIENCE_TERMS],
@@ -290,46 +282,51 @@ SOURCES: list[dict] = [
      "urls": [f"https://www.jobs.ch/en/vacancies/?term={quote_plus(t)}" for t in JOBS_CH_TERMS],
      "link": r"/vacancies/detail/", "title_sel": None, "home": "https://www.jobs.ch/"},
     {"id": "jobup", "name": "jobup.ch (Suisse romande)", "type": "html_list",
-     "urls": [f"https://www.jobup.ch/fr/emplois/?term={quote_plus(t)}" for t in ["doctorant immunologie", "phd immunology", "doctorant infection", "doctorant vaccin", "phd immunologie"]],
+     "urls": [f"https://www.jobup.ch/fr/emplois/?term={quote_plus(t)}" for t in ["postdoc", "postdoctoral", "post-doctorant", "immunologie", "immunology"]],
      "link": r"/emplois/detail/", "home": "https://www.jobup.ch/"},
     {"id": "nature", "name": "Nature Careers – Suisse", "type": "html_list",
      "urls": ["https://www.nature.com/naturecareers/jobs/switzerland/immunology",
-              "https://www.nature.com/naturecareers/jobs/switzerland/phd"],
-     "link": r"/naturecareers/job/\d+", "home": "https://www.nature.com/naturecareers/jobs/switzerland/"},
+              "https://www.nature.com/naturecareers/jobs/switzerland/postdoc"],
+     "link": r"/naturecareers/job/\d+", "prefilter": False, "home": "https://www.nature.com/naturecareers/jobs/switzerland/"},
+    {"id": "jobsacuk", "name": "jobs.ac.uk – Suisse", "type": "html_list",
+     "urls": [f"https://www.jobs.ac.uk/search/?keywords={quote_plus(t)}&location=Switzerland" for t in JOBSACUK_TERMS],
+     "link": r"^/job/[A-Z]{3}\d+", "home": "https://www.jobs.ac.uk/search/?keywords=postdoctoral+immunology&location=Switzerland",
+     "country_check": "Switzerland"},
     # ---- Industrie (API Workday publique)
     {"id": "roche", "name": "Roche – Careers (Workday)", "type": "workday", "tenant": "roche", "wd": "wd3", "site": "roche-ext",
-     "queries": ["PhD student", "doctoral", "PhD immunology", "PhD Basel"], "home": "https://careers.roche.com/",
-     "institution": "Roche"},
+     "queries": ["Postdoctoral", "Postdoc", "Roche Postdoctoral Fellowship"], "home": "https://careers.roche.com/",
+     "institution": "Roche", "country_filter": "Switzerland"},
     {"id": "novartis", "name": "Novartis – Careers (Workday)", "type": "workday", "tenant": "novartis", "wd": "wd3",
-     "site": "Novartis_Careers", "queries": ["PhD student", "doctoral", "PhD Basel"], "home": "https://www.novartis.com/careers",
-     "institution": "Novartis"},
+     "site": "Novartis_Careers", "queries": ["Postdoctoral", "Postdoc"], "home": "https://www.novartis.com/careers",
+     "institution": "Novartis", "country_filter": "Switzerland"},
     {"id": "csl", "name": "CSL Behring – Careers (Workday)", "type": "workday", "tenant": "csl", "wd": "wd1", "site": "CSL_External",
-     "queries": ["PhD", "doctoral"], "home": "https://www.cslbehring.com/careers", "institution": "CSL Behring"},
+     "queries": ["Postdoctoral", "Postdoc"], "home": "https://www.cslbehring.com/careers", "institution": "CSL Behring",
+     "country_filter": "Switzerland"},
 ]
 
 # Sources consultées mais non collectables automatiquement (documentées dans le rapport et l'interface)
 SOURCES_NOT_COLLECTED: list[dict] = [
-    {"id": "academicpositions", "name": "Academic Positions", "home": "https://academicpositions.com/jobs/position/phd/field/immunology/country/switzerland",
-     "reason": "Protection anti-bot Cloudflare (HTTP 403 + challenge) : accès automatisé refusé ; non contourné.",
-     "advice": "Consulter manuellement ; créer une alerte e-mail sur le site."},
-    {"id": "findaphd", "name": "FindAPhD", "home": "https://www.findaphd.com/phds/switzerland/?Keywords=immunology",
-     "reason": "Protection anti-bot Cloudflare (HTTP 403) : accès automatisé refusé ; non contourné.",
-     "advice": "Consulter manuellement ; alerte e-mail disponible sur le site."},
-    {"id": "indeed", "name": "Indeed Suisse", "home": "https://ch.indeed.com/q-phd-immunology-jobs.html",
+    {"id": "euraxess", "name": "EURAXESS (Suisse)", "home": "https://euraxess.ec.europa.eu/jobs/search?keywords=postdoc%20immunology&f%5B0%5D=job_country%3A790",
+     "reason": "HTTP 403 pour les clients automatisés ; non contourné. Exploitée par recherche web ciblée : chaque offre retenue est re-vérifiée sur la page officielle de l'employeur.",
+     "advice": "Consulter manuellement (mots-clés « postdoc immunology », pays Suisse) ; alerte e-mail disponible."},
+    {"id": "academicpositions", "name": "Academic Positions", "home": "https://academicpositions.com/find-jobs/immunology/switzerland/postdoc",
+     "reason": "Protection anti-bot Cloudflare : accès automatisé refusé ; non contourné. Exploitée par recherche web ciblée.",
+     "advice": "Consulter manuellement ; créer une alerte e-mail « Postdoc – Immunology – Switzerland »."},
+    {"id": "linkedin", "name": "LinkedIn Jobs", "home": "https://www.linkedin.com/jobs/search/?keywords=postdoctoral%20immunology&location=Switzerland",
+     "reason": "Conditions d'utilisation interdisant la collecte automatisée ; contenu derrière connexion.",
+     "advice": "Créer une alerte d'emploi LinkedIn « Postdoctoral immunology – Switzerland »."},
+    {"id": "indeed", "name": "Indeed Suisse", "home": "https://ch.indeed.com/q-postdoc-immunology-jobs.html",
      "reason": "HTTP 403 pour les clients automatisés ; conditions d'utilisation interdisant le scraping.",
      "advice": "Consulter manuellement."},
-    {"id": "linkedin", "name": "LinkedIn Jobs", "home": "https://www.linkedin.com/jobs/search/?keywords=PhD%20immunology&location=Switzerland",
-     "reason": "Conditions d'utilisation interdisant la collecte automatisée ; contenu derrière connexion.",
-     "advice": "Créer une alerte d'emploi LinkedIn « PhD immunology – Switzerland »."},
-    {"id": "euraxess", "name": "EURAXESS", "home": "https://euraxess.ec.europa.eu/jobs/search?keywords=immunology&f%5B0%5D=job_country%3A790",
-     "reason": "Résultats de recherche générés en JavaScript, non présents dans la page HTML (pas d'API publique documentée).",
-     "advice": "Consulter manuellement ; la plupart des annonces EURAXESS suisses sont aussi publiées sur les portails universitaires surveillés."},
     {"id": "nature_rss", "name": "Nature Careers – flux RSS", "home": "https://www.nature.com/naturecareers/jobsrss/",
      "reason": "Flux RSS interdit aux robots par robots.txt ; seules les pages HTML autorisées sont consultées.",
      "advice": "—"},
+    {"id": "unil", "name": "Université de Lausanne (SuccessFactors)", "home": "https://career5.successfactors.eu/career?company=universitdP",
+     "reason": "robots.txt interdit l'accès automatisé ; postes UNIL/CHUV souvent relayés par jobs.ch, jobup.ch et myScience (surveillés).",
+     "advice": "Consulter manuellement (Faculté de biologie et de médecine, département d'oncologie / immunobiologie)."},
     {"id": "chuv", "name": "CHUV – recrutement", "home": "https://recrutement.chuv.ch/home.html",
-     "reason": "Liste des offres chargée dynamiquement (JavaScript) ; offres du CHUV généralement relayées par jobs.ch / jobup.ch (surveillés).",
-     "advice": "Consulter manuellement pour les postes cliniques."},
+     "reason": "Liste des offres chargée dynamiquement (JavaScript) ; offres relayées par jobs.ch / jobup.ch (surveillés).",
+     "advice": "Consulter manuellement."},
     {"id": "hug", "name": "HUG – emplois", "home": "https://www.hug.ch/",
      "reason": "Portail emploi dynamique ; offres relayées par jobs.ch / jobup.ch (surveillés).", "advice": "Consulter manuellement."},
     {"id": "usz", "name": "Hôpital universitaire de Zurich (SuccessFactors)", "home": "https://www.usz.ch/jobs/",
@@ -338,11 +335,13 @@ SOURCES_NOT_COLLECTED: list[dict] = [
     {"id": "usb", "name": "Hôpital universitaire de Bâle (SuccessFactors)", "home": "https://jobs.unispital-basel.ch/",
      "reason": "Portail SuccessFactors dynamique ; postes de recherche DBM publiés sur jobs.unibas.ch (surveillé).",
      "advice": "Consulter manuellement."},
+    {"id": "ludwig", "name": "Ludwig Institute for Cancer Research Lausanne", "home": "https://www.ludwigcancerresearch.org/about-ludwig/careers/",
+     "reason": "Portail carrière dynamique sans API publique.", "advice": "Consulter manuellement (immunologie tumorale)."},
     {"id": "swisstph", "name": "Swiss TPH – jobs (Umantis)", "home": "https://jobs.swisstph.ch/",
-     "reason": "Portail Umantis dynamique ; les postes de doctorat Swiss TPH sont publiés sur jobs.unibas.ch (surveillé).",
+     "reason": "Portail Umantis dynamique ; les postes Swiss TPH sont aussi publiés sur jobs.unibas.ch (surveillé).",
      "advice": "—"},
     {"id": "merck", "name": "Merck – carrières", "home": "https://careers.merckgroup.com/",
-     "reason": "Plateforme Phenom dynamique sans API publique.", "advice": "Consulter manuellement (rares doctorats en Suisse)."},
+     "reason": "Plateforme Phenom dynamique sans API publique.", "advice": "Consulter manuellement (postdocs industriels rares en Suisse)."},
     {"id": "lonza", "name": "Lonza – carrières", "home": "https://www.lonza.com/careers",
-     "reason": "Portail dynamique sans API publique identifiée.", "advice": "Consulter manuellement (rares doctorats)."},
+     "reason": "Portail dynamique sans API publique identifiée.", "advice": "Consulter manuellement."},
 ]

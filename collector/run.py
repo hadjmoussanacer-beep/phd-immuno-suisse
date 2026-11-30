@@ -70,7 +70,7 @@ def run_country(cc, a, log):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Collecte des offres de doctorat en immunologie (Suisse, France)")
+    ap = argparse.ArgumentParser(description="Collecte des emplois postdoctoraux en immunologie (Suisse, France)")
     ap.add_argument("--country", default="all", choices=["ch", "fr", "all"])
     ap.add_argument("--trigger", default="manuel")
     ap.add_argument("--only", default="")

@@ -1,4 +1,4 @@
-"""Serveur local du site PhD Immuno Suisse (waitress, robuste sous Windows).
+"""Serveur local du site Postdoc Immuno Europe (waitress, robuste sous Windows).
 
 - sert le site compilé (web/dist) et les données à jour (web/public/data) ;
 - POST /api/refresh : lance une collecte immédiate (bouton « Actualiser maintenant ») ;
@@ -100,7 +100,7 @@ def main():
     from waitress import serve
 
     host = "0.0.0.0" if a.lan else "127.0.0.1"
-    print(f"PhD Immuno Suisse : http://localhost:{a.port}/  (Ctrl+C pour arrêter)")
+    print(f"Postdoc Immuno Europe : http://localhost:{a.port}/  (Ctrl+C pour arrêter)")
     serve(app, host=host, port=a.port, threads=12, backlog=1024, connection_limit=500, channel_timeout=60, ident="phd-immuno")
 
 

@@ -1,4 +1,4 @@
-"""Tests de bout en bout du site PhD Immuno Europe (Playwright, Chromium) : ordinateur, mobile, tablette.
+"""Tests de bout en bout du site Postdoc Immuno Europe (Playwright, Chromium) : ordinateur, mobile, tablette.
 
 Vérifie la séparation stricte Suisse / France, le sélecteur de pays, les catégories, les filtres géographiques adaptés,
 les champs français, la devise, les anciens liens, la PWA hors connexion et l'absence d'erreur JavaScript.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -48,9 +49,13 @@ def run(url: str, online: bool):
 
         def home():
             page.goto(url + "#/")
-            expect(page.get_by_role("heading", name="Trouver un doctorat en immunologie")).to_be_visible()
-            expect(page.get_by_text("Doctorats en immunologie en Suisse")).to_be_visible()
-            expect(page.get_by_text("Doctorats en immunologie en France")).to_be_visible()
+            expect(page.get_by_role("heading", name="Trouver un emploi postdoctoral en immunologie")).to_be_visible()
+            expect(page.get_by_text("Emplois postdoctoraux en immunologie en Suisse")).to_be_visible()
+            expect(page.get_by_text("Emplois postdoctoraux en immunologie en France")).to_be_visible()
+            # aucune mention d'une plateforme de doctorat
+            body = page.locator("body").inner_text()
+            for bad in ("Trouver un doctorat", "Doctorats en immunologie", "Programmes doctoraux", "Thèses CIFRE"):
+                assert bad not in body, f"texte « {bad} » encore présent"
             page.wait_for_timeout(500)
             page.screenshot(path=str(SHOTS / "01_accueil_pays.png"), full_page=True)
         check("Accueil : choix entre deux espaces pays", home)
@@ -67,7 +72,7 @@ def run(url: str, online: bool):
 
             def dash(cc=cc, name=name, accent=accent):
                 page.goto(url + f"#/{cc}")
-                expect(page.get_by_role("heading", name=f"Doctorats en immunologie en {name}")).to_be_visible()
+                expect(page.get_by_role("heading", name=f"Emplois postdoctoraux en immunologie en {name}")).to_be_visible()
                 border = page.locator("header").evaluate("e => getComputedStyle(e).borderTopColor")
                 assert border == accent, f"accent {border} ≠ {accent}"
                 page.wait_for_timeout(400)
@@ -78,19 +83,22 @@ def run(url: str, online: bool):
                 page.goto(url + f"#/{cc}/offres")
                 page.wait_for_timeout(800)
                 n = page.locator("main article").count()
-                assert n == len(opened), f"{n} cartes pour {len(opened)} offres ouvertes"
+                assert n == len(opened), f"{n} cartes pour {len(opened)} emplois vérifiés"
+                for o in opened:
+                    assert o.get("job_level") == "postdoc" and not o.get("review_reasons"), f"offre non vérifiée publiée : {o['title']}"
+                    t = o["title"].lower()
+                    assert not re.search(r"phd (student|candidate|position)|(?<![a-z-])doctorant|(?<![a-z-])doctoral (student|candidate)|contrat doctoral", t), f"doctorat publié : {o['title']}"
                 other = "fr" if cc == "ch" else "ch"
                 assert page.locator(f"main a[href^='#/{other}/offre/']").count() == 0, "offre de l'autre pays affichée"
-                for k in ("Programmes doctoraux", "Prochaines ouvertures", "Archives"):
+                for k in ("À vérifier", "Archives"):
                     page.get_by_role("tab", name=k).click()
-                page.get_by_role("tab", name="Offres ouvertes").click()
+                page.get_by_role("tab", name="Emplois vérifiés").click()
                 page.get_by_role("button", name="Filtres").click()
                 expect(page.get_by_text("Région" if cc == "fr" else "Canton", exact=True)).to_be_visible()
+                expect(page.get_by_text("Type de contrat", exact=True)).to_be_visible()
+                assert page.get_by_text("Thèses CIFRE").count() == 0 and page.get_by_text("Doctorat financé").count() == 0
                 if cc == "fr":
-                    expect(page.get_by_text("Thèses CIFRE")).to_be_visible()
                     expect(page.get_by_text("Département", exact=True)).to_be_visible()
-                else:
-                    assert page.get_by_text("Thèses CIFRE").count() == 0
                 page.screenshot(path=str(SHOTS / f"03_{cc}_catalogue.png"), full_page=True)
             check(f"[{cc}] Catalogue séparé, catégories, filtres géographiques adaptés", catalogue)
 
@@ -98,9 +106,11 @@ def run(url: str, online: bool):
                 o = max(offers, key=lambda x: x["score"]["total"])
                 page.goto(url + f"#/{cc}/offre/{o['id']}")
                 expect(page.get_by_text("Informations clés")).to_be_visible()
+                for k in ("Durée du contrat", "Niveau du poste", "Lien pour candidater", "Dernière vérification", "Date limite de candidature", "Prise de poste"):
+                    expect(page.get_by_text(k, exact=True)).to_be_visible()
+                assert page.get_by_text("École doctorale").count() == 0 and page.get_by_text("Directeur·rice de thèse").count() == 0
                 if cc == "fr":
-                    expect(page.get_by_text("École doctorale")).to_be_visible()
-                    expect(page.get_by_text("Directeur·rice de thèse")).to_be_visible()
+                    expect(page.get_by_text("Ville, département, région")).to_be_visible()
                 else:
                     expect(page.get_by_text("Ville et canton")).to_be_visible()
                 sal = [x for x in offers if x.get("salary")]
@@ -209,7 +219,7 @@ def run(url: str, online: bool):
             mp.get_by_text("Entrer dans l'espace France").click()
             nav = mp.get_by_label("Navigation mobile")
             expect(nav).to_be_visible()
-            nav.get_by_text("Offres").click()
+            nav.get_by_text("Emplois").click()
             mp.wait_for_timeout(800)
             mp.screenshot(path=str(SHOTS / "11_mobile_fr_catalogue.png"))
             mp.locator("main article a[href*='/offre/']").first.click()

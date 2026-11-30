@@ -1,0 +1,122 @@
+[
+ {
+  "test": "Accueil : choix entre deux espaces pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Recherche simultanée, résultats séparés par pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Tableau de bord dédié + couleur d'accent",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Catalogue séparé, catégories, filtres géographiques adaptés",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Fiche détaillée (champs propres au pays, devise)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Annuaire des laboratoires du pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Carte interactive centrée sur le pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[ch] Nouveautés, statistiques, sources, candidatures",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Tableau de bord dédié + couleur d'accent",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Catalogue séparé, catégories, filtres géographiques adaptés",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Fiche détaillée (champs propres au pays, devise)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Annuaire des laboratoires du pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Carte interactive centrée sur le pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "[fr] Nouveautés, statistiques, sources, candidatures",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Suivi des candidatures séparé par pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Sélecteur de pays (garde la page) + mémorisation du dernier pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Anciens liens redirigés vers l'espace Suisse",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Assistant e-mail FR/EN/DE (aucun envoi automatique)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Paramètres d'alerte par pays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Mode hors connexion (PWA)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Aucune erreur JavaScript (ordinateur)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Mobile : accueil, espace France, catalogue, fiche, pas de débordement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Aucune erreur JavaScript (mobile)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "Tablette (iPad)",
+  "ok": true,
+  "detail": ""
+ }
+]

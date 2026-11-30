@@ -1,8 +1,10 @@
-"""Pipeline de collecte : sources -> filtrage -> enrichissement -> déduplication -> base SQLite -> exports JSON."""
+"""Pipeline de collecte des EMPLOIS POSTDOCTORAUX : sources -> filtrage (niveau postdoc, emploi rémunéré, immunologie,
+pays) -> enrichissement -> vérifications (offre active, lien de candidature) -> déduplication -> base SQLite -> exports JSON."""
 from __future__ import annotations
 
 import datetime as dt
 import difflib
+import html as html_lib
 import json
 import logging
 import re
@@ -12,7 +14,7 @@ import traceback
 from pathlib import Path
 
 from . import score as scoring
-from .classify import NON_SWISS, immuno_relevance, locate, normalize_institution, phd_status
+from .classify import NON_SWISS, immuno_relevance, is_phd_offer, locate, normalize_institution, postdoc_status
 from .common import ROOT, Http, clean_ws, db_path, now_iso, sha, today
 from .geo_fr import NON_FR, locate_fr, normalize_institution_fr
 from .extract import extract_fr_fields
@@ -60,7 +62,13 @@ CREATE TABLE IF NOT EXISTS notifications(
   id TEXT PRIMARY KEY, ts TEXT, type TEXT, offer_id TEXT, title TEXT, body TEXT, score INTEGER,
   pushed INTEGER DEFAULT 0, emailed INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS labs(id TEXT PRIMARY KEY, data TEXT, last_verified TEXT);
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS purged(id TEXT PRIMARY KEY, title TEXT, institution TEXT, status TEXT, reason TEXT, ts TEXT);
 """
+# Version du périmètre : « postdoc-v1 » = emplois postdoctoraux uniquement (2026-11-30)
+SCOPE = "postdoc-v1"
+# Au-delà de cet âge sans date limite, une annonce encore en ligne est placée dans « À vérifier »
+STALE_DAYS = 180
 
 
 def db(cc: str | None = None) -> sqlite3.Connection:
@@ -130,10 +138,10 @@ def iso(d) -> str | None:
 # ---------------------------------------------------------------- construction d'une offre
 
 def pdf_title(text: str) -> str | None:
-    """Intitulé d'une annonce PDF : première ligne évoquant un doctorat, prolongée si elle est coupée en fin de ligne."""
+    """Intitulé d'une annonce PDF : première ligne évoquant un postdoc, prolongée si elle est coupée en fin de ligne."""
     lines = [l.strip() for l in text.split("\n")]
     for i, line in enumerate(lines):
-        if re.search(r"ph\.?d|doctor", line, re.I) and 15 < len(line) < 200:
+        if re.search(r"post[- ]?doc|scientist|research associate", line, re.I) and 15 < len(line) < 200:
             t = line
             j = i + 1
             while j < len(lines) and lines[j] and len(t) < 160 and (
@@ -374,13 +382,6 @@ def build_offer_fr(item, src, verified_at, title, org, loc_txt, text, html, jl) 
     funded = o["funded"]
     if fr.get("funding_status") == "financé" and funded is None:
         funded = True
-    for k in ("thesis_director", "thesis_codirector"):
-        n = fr.get(k)
-        if n and not any(c.get("name") and strip_accents(n.split()[-1]).lower() in strip_accents(c["name"]).lower() for c in o["contacts"]):
-            o["contacts"].append({"name": n, "role": "Directeur·rice de thèse (cité dans l'annonce)" if k == "thesis_director" else "Codirecteur·rice de thèse (cité dans l'annonce)",
-                                  "email": None, "phone": None, "linkedin": None, "institutional_page": None, "lab_page": None,
-                                  "source_url": o["url"], "verified_at": verified_at, "verified": True,
-                                  "verification": "Nom cité dans l'annonce officielle"})
     o.update({
         "institution": inst or "Non disponible",
         "lab": item.get("lab") or find_lab(text) or fr.get("unit_code"),
@@ -388,11 +389,7 @@ def build_offer_fr(item, src, verified_at, title, org, loc_txt, text, html, jl) 
         "region": geo.get("region"), "canton": None, "canton_name": None, "lat": lat, "lng": lng,
         "salary": extract_salary(text, "EUR"), "currency": "EUR", "country": "fr",
         "in_country": geo.get("in_country"), "funded": funded,
-        "doctoral_school": fr.get("doctoral_school"), "unit_code": fr.get("unit_code"),
-        "thesis_director": fr.get("thesis_director"), "thesis_codirector": fr.get("thesis_codirector"),
-        "funding_types": fr.get("funding_types", []), "funding_status": fr.get("funding_status"),
-        "documents": fr.get("documents"), "admission": fr.get("admission"),
-        "cifre": "Thèse CIFRE" in fr.get("funding_types", []),
+        "unit_code": fr.get("unit_code"), "documents": fr.get("documents"),
     })
     return o
 
@@ -529,6 +526,186 @@ def recently_rejected(con, url) -> bool:
     return (dt.datetime.fromisoformat(r["ts"]) > dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=REJECT_TTL_DAYS))
 
 
+CLOSED_RX = re.compile(
+    r"(position has been filled|this position is (now )?(closed|filled)|no longer accepting applications|applications? (are |is )?(now )?closed|"
+    r"poste (a ete |est )?pourvu|candidatures? (sont |est )?(closes?|cloturees?)|offre (est )?(close|cloturee|pourvue|expiree)|"
+    r"stelle ist (bereits )?besetzt|bewerbungsfrist ist abgelaufen)",
+    re.I,
+)
+
+
+def offer_expired(o: dict, item: dict) -> str | None:
+    """Offre expirée ou fermée : jamais publiée."""
+    td = today().isoformat()
+    if o.get("deadline") and o["deadline"] < td:
+        return f"offre expirée (date limite {o['deadline']})"
+    vt = iso((item.get("jsonld") or {}).get("validThrough"))
+    if vt and vt < td:
+        return f"offre expirée (fin de publication {vt})"
+    if item.get("publication_end") and str(item["publication_end"])[:10] < td:
+        return f"offre expirée (fin de publication {item['publication_end']})"
+    if CLOSED_RX.search(strip_accents((item.get("text") or "")[:6000])):
+        return "offre fermée ou poste pourvu (mention sur la page)"
+    return None
+
+
+def verification_issues(http: Http, o: dict) -> list[str]:
+    """Contrôles avant publication : fraîcheur de l'annonce et fonctionnement du lien officiel de candidature.
+    Renvoie la liste des réserves (l'offre est alors classée « À vérifier »)."""
+    issues = []
+    pub = o.get("date_published")
+    if pub and not o.get("deadline"):
+        try:
+            age = (today() - dt.date.fromisoformat(pub[:10])).days
+            if age > STALE_DAYS:
+                issues.append(f"annonce publiée il y a {age} jours sans date limite : vérifier qu'elle est toujours active")
+        except ValueError:
+            pass
+    au = o.get("apply_url")
+    now = now_iso()
+    if not au or not str(au).startswith("http"):
+        # pas de lien distinct : la page officielle de l'offre (téléchargée avec succès) sert de lien de candidature
+        o["apply_url"] = au if au and str(au).startswith("mailto:") else o["url"]
+        o["apply_check"] = {"ok": True, "code": 200, "checked_at": now,
+                            "how": "page officielle de l'offre consultée avec succès (candidature depuis cette page)"}
+        return issues
+    if au.split("#")[0] == o["url"].split("#")[0]:
+        o["apply_check"] = {"ok": True, "code": 200, "checked_at": now, "how": "page officielle de l'offre consultée avec succès"}
+        return issues
+    try:
+        r = http.get(au, allow_redirects=True, timeout=25, retries=1)
+        code = r.status_code
+        if code in (404, 410) or code >= 500:
+            o["apply_check"] = {"ok": False, "code": code, "checked_at": now, "how": "lien de candidature testé"}
+            issues.append(f"lien de candidature non fonctionnel (HTTP {code})")
+        elif code in (401, 403, 429):
+            o["apply_check"] = {"ok": None, "code": code, "checked_at": now,
+                                "how": "le portail de candidature refuse les accès automatisés : lien non testable, page de l'offre valide"}
+        else:
+            o["apply_check"] = {"ok": True, "code": code, "checked_at": now, "how": "lien de candidature testé"}
+    except Exception as e:  # robots.txt, réseau : on ne conclut pas à une panne
+        o["apply_check"] = {"ok": None, "code": None, "checked_at": now,
+                            "how": f"lien non testable automatiquement ({e.__class__.__name__}) ; page de l'offre valide"}
+    return issues
+
+
+def apply_review(store: "Store", oid: str, review: list[str], o: dict):
+    """Classe l'offre dans « À vérifier » (statut uncertain) si une réserve subsiste, sinon la publie comme vérifiée."""
+    row = store.offers[oid]
+    obj = row["obj"]
+    for k in ("job_level", "level_reason", "apply_check", "apply_url"):
+        if o.get(k) is not None:
+            obj[k] = o[k]
+    had_review = bool(obj.get("review_reasons"))
+    obj["review_reasons"] = review
+    if review:
+        store.set_status(oid, "uncertain", "À vérifier : " + " ; ".join(review))
+    elif had_review and row["status"] == "uncertain":
+        store.set_status(oid, "active", "Vérifications satisfaites")
+    store._save(oid)
+
+
+def purge_out_of_scope(con) -> int:
+    """Supprime les offres hors périmètre (doctorats, programmes doctoraux, financements doctoraux).
+
+    Au premier passage sous le périmètre « postdoc », TOUTES les offres enregistrées sont purgées (elles avaient été
+    sélectionnées par l'ancien filtre « doctorat », qui rejetait les postdocs) ainsi que la liste des URL rejetées (les
+    postdocs y figuraient comme « hors périmètre »). Les comptes, favoris valides et l'annuaire des laboratoires ne sont
+    pas touchés ; la liste des offres supprimées est conservée dans la table « purged »."""
+    cur = con.execute("SELECT value FROM meta WHERE key='scope'").fetchone()
+    first = cur is None or cur["value"] != SCOPE
+    ts = now_iso()
+    ids = []
+    for r in con.execute("SELECT id, status, data FROM offers").fetchall():
+        d = json.loads(r["data"])
+        if first:
+            reason = "Offre de doctorat collectée sous l'ancien périmètre (purge du 2026-11-30)"
+        elif is_phd_offer(d.get("title", "")) or d.get("kind") in ("programme", "financement"):
+            reason = "Offre de doctorat, programme doctoral ou financement détecté"
+        else:
+            continue
+        ids.append(r["id"])
+        con.execute("INSERT OR REPLACE INTO purged(id,title,institution,status,reason,ts) VALUES(?,?,?,?,?,?)",
+                    (r["id"], d.get("title"), d.get("institution"), r["status"], reason, ts))
+    for oid in ids:
+        for t, col in (("offers", "id"), ("offer_sources", "offer_id"), ("offer_history", "offer_id"), ("notifications", "offer_id")):
+            con.execute(f"DELETE FROM {t} WHERE {col}=?", (oid,))
+    if first:
+        con.execute("DELETE FROM rejected")
+        con.execute("DELETE FROM notifications")
+        con.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('scope',?)", (SCOPE,))
+        con.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('scope_since',?)", (ts,))
+    con.commit()
+    if ids:
+        log.info("Purge : %d offre(s) hors périmètre supprimée(s)", len(ids))
+    return len(ids)
+
+
+RELEVANCE_VERIFIED = 20  # score immunologie (/40) minimal pour « Emplois vérifiés »
+RELEVANCE_MIN = 10       # en dessous : hors immunologie (rejet)
+
+
+def relevance_review(rel: dict) -> str | None:
+    """'reject' (hors immunologie), un motif « À vérifier » (lien faible), ou None (thématique confirmée)."""
+    if rel["relevant"] and rel["points"] >= RELEVANCE_VERIFIED:
+        return None
+    if rel["relevant"] or rel["points"] >= RELEVANCE_MIN:
+        return f"lien avec l'immunologie à confirmer (score {rel['points']}/40)"
+    return "reject"
+
+
+def recheck_existing(con, store: "Store") -> int:
+    """À chaque collecte, les offres déjà enregistrées sont re-classées avec les règles en vigueur : une offre devenue
+    hors périmètre (doctorat, stage, poste non postdoctoral, hors du pays) est retirée ; une offre devenue ambiguë passe
+    dans « À vérifier ». Garantit que l'erreur « offres de doctorat publiées » ne peut pas se reproduire."""
+    removed = 0
+    ts = now_iso()
+    for oid, row in list(store.offers.items()):
+        d = row["obj"]
+        if row["status"] == "archived":
+            continue
+        if d.get("title") and "&" in d["title"]:
+            d["title"] = clean_ws(html_lib.unescape(d["title"]))
+            store._save(oid)
+        verdict, why = postdoc_status(d.get("title", ""), d.get("text_original") or "")
+        rv = relevance_review(immuno_relevance(d.get("title", ""), d.get("text_original") or "")) if d.get("text_original") else None
+        reason = None
+        if is_phd_offer(d.get("title", "")) or d.get("kind") in ("programme", "financement"):
+            reason = "Offre de doctorat, programme doctoral ou financement détecté"
+        elif verdict == "rejet":
+            reason = f"Hors périmètre après re-vérification : {why}"
+        elif rv == "reject" and d.get("primary_source") != "manuel":
+            reason = "Hors immunologie après re-vérification"
+        elif CTX["cc"] == "ch" and not d.get("canton"):
+            reason = "Localisation en Suisse non confirmée"
+        elif CTX["cc"] == "fr" and not d.get("city") and d.get("in_country") is not True:
+            reason = "Localisation en France non confirmée"
+        if reason:
+            con.execute("INSERT OR REPLACE INTO purged(id,title,institution,status,reason,ts) VALUES(?,?,?,?,?,?)",
+                        (oid, d.get("title"), d.get("institution"), row["status"], reason, ts))
+            for t, col in (("offers", "id"), ("offer_sources", "offer_id"), ("offer_history", "offer_id"), ("notifications", "offer_id")):
+                con.execute(f"DELETE FROM {t} WHERE {col}=?", (oid,))
+            store.offers.pop(oid, None)
+            store.url_map = {u: o for u, o in store.url_map.items() if o != oid}
+            removed += 1
+            continue
+        reasons = list(d.get("review_reasons") or [])
+        if verdict == "a_verifier" and d.get("job_level") == "postdoc":
+            d["job_level"] = "à vérifier"
+            d["level_reason"] = why
+            reasons = [why] + [r for r in reasons if r != why]
+        if rv and rv != "reject" and not any(r.startswith("lien avec l'immunologie") for r in reasons):
+            reasons.append(rv)
+        if reasons != list(d.get("review_reasons") or []):
+            d["review_reasons"] = reasons
+            store.set_status(oid, "uncertain", "À vérifier : " + " ; ".join(reasons))
+            store._save(oid)
+    con.commit()
+    if removed:
+        log.info("Re-vérification : %d offre(s) retirée(s) (hors périmètre)", removed)
+    return removed
+
+
 def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str | None:
     url = item["url"]
     if url in store.url_map:
@@ -545,12 +722,11 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
             return oid
     elif recently_rejected(con, url):
         return None
-    ok, why = phd_status(item["title"], item.get("listing_text", ""))
-    if not ok and not item.get("text") and src["id"] not in ("unige",):
-        # les intitulés des agrégateurs sont bruités : on ne rejette d'emblée que les postdocs explicites
-        if re.search(r"post[- ]?doc|postdoctoral|professor|professeur|technician", item["title"], re.I) and not re.search(r"ph\.?d\s*(student|candidate|position)|doctoral|doktorand|doctorant", item["title"], re.I):
-            reject(con, item, why, src["id"])
-            return None
+    verdict, why = postdoc_status(item["title"], "")
+    # rejet immédiat sur l'intitulé : doctorat, stage/formation/bourse, poste permanent ou technique
+    if verdict == "rejet" and not why.startswith(("pas un emploi postdoctoral", "doctorat non exigé")):
+        reject(con, item, why, src["id"])
+        return None
     try:
         fetch_detail(http, item, src)
     except LookupError as e:
@@ -560,16 +736,26 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
         con.execute("INSERT INTO errors(run_id,ts,source_id,url,message) VALUES(?,?,?,?,?)",
                     (run_id, now_iso(), src["id"], url, f"Détail : {e!r}"[:500]))
         return None
-    title = item.get("clean_title") or item["title"]
-    ok, why = phd_status(title, item.get("text", ""))
-    if not ok:
+    title = clean_ws(html_lib.unescape(item.get("clean_title") or item["title"]))
+    item["clean_title"] = title
+    verdict, why = postdoc_status(title, item.get("text", ""))
+    if verdict == "rejet":
         reject(con, item, why, src["id"])
         return None
+    review = [why] if verdict == "a_verifier" else []
     rel = immuno_relevance(title, item.get("text", ""))
-    if not rel["relevant"]:
+    rv = relevance_review(rel)
+    if rv == "reject":
         reject(con, item, f"hors immunologie (score {rel['points']}/40)", src["id"])
         return None
+    if rv:
+        review.append(rv)
     o = build_offer(item, src, ts)
+    expired = offer_expired(o, item)
+    if expired:
+        reject(con, item, expired, src["id"])
+        return None
+    review += verification_issues(http, o)
     if CTX["cc"] == "fr":
         # France : on écarte les offres situées ailleurs (le tableau de la SFI publie aussi le Québec, la Belgique…)
         head = strip_accents(" ".join([item.get("city") or "", str(item.get("country") or ""), title, (item.get("text") or "")[:1500]]))
@@ -590,8 +776,15 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
         if NON_SWISS.search(strip_accents(item.get("city") or "")) and not o.get("canton"):
             reject(con, item, "hors de Suisse", src["id"])
             return None
+        if not o.get("canton"):
+            # les agrégateurs internationaux (jobs.ac.uk, Nature) mêlent d'autres pays : la Suisse doit être confirmée
+            reject(con, item, "localisation en Suisse non confirmée", src["id"])
+            return None
+    o["job_level"] = "postdoc" if verdict == "postdoc" else "à vérifier"
+    o["level_reason"] = why
     oid, is_new = store.upsert(o, src["id"], ts)
     store.add_source(oid, src["id"], url, ts)
+    apply_review(store, oid, review, o)
     stats["candidates"] += 1
     if is_new:
         stats["new"] += 1
@@ -617,7 +810,7 @@ def reverify(http, con, store: Store, seen: set, run_id, ts, healthy: set | None
         if o.get("status_hint") == "uncertain":
             continue
         if oid in seen:
-            if row["status"] not in ("active",):
+            if row["status"] not in ("active",) and not o.get("review_reasons"):
                 store.set_status(oid, "active", "Présente dans les sources")
             continue
         lv = dt.datetime.fromisoformat(row["last_verified"])
@@ -688,25 +881,43 @@ def process_manual(http, con, store, run_id, ts, seen, stats):
             if oid:
                 store.set_status(oid, "uncertain", f"Page officielle injoignable ({e.__class__.__name__})")
             continue
+        title = m.get("title") or item.get("clean_title") or item["title"]
+        verdict, why = postdoc_status(title, (item.get("text") or "") + "\n" + json.dumps(m.get("fields") or {}, ensure_ascii=False))
+        if verdict == "rejet":
+            con.execute("INSERT INTO errors(run_id,ts,source_id,url,message) VALUES(?,?,?,?,?)",
+                        (run_id, now_iso(), "manuel", url, f"Offre manuelle écartée : {why}"[:400]))
+            if oid:
+                store.set_status(oid, "archived", f"Hors périmètre : {why}")
+            continue
         o = build_offer(item, src, ts)
         for k, v in (m.get("fields") or {}).items():
             o[k] = v
-        o["title"] = m.get("title") or o["title"]
-        o["kind"] = m.get("kind", "offre")
+        expired = offer_expired(o, item)
+        if expired:
+            if oid:
+                store.set_status(oid, "expired", expired)
+            continue
+        review = [why] if verdict == "a_verifier" else []
+        review += [r for r in (m.get("review") or [])]
+        review += verification_issues(http, o)
+        o["job_level"] = "postdoc" if verdict == "postdoc" else "à vérifier"
+        o["level_reason"] = why
+        o["title"] = title
+        o["kind"] = "offre"
         o["primary_source"] = "manuel"
-        if m.get("category"):
-            o["category"] = m["category"]
+        o["found_via"] = m.get("found_via")
         o["manual_note"] = m.get("note")
         o["relevance"] = immuno_relevance(o["title"], (item.get("text") or "") + " " + (m.get("fields", {}).get("description") or ""))
         o["domains"] = m.get("domains") or o["relevance"]["domains"]
         if m.get("institution"):
             o["institution"] = m["institution"]
-        o["status_hint"] = m.get("status_hint")
         oid2, is_new = store.upsert(o, "manuel", ts)
         store.add_source(oid2, "manuel", url, ts)
-        store.offers[oid2]["obj"]["status_hint"] = m.get("status_hint")
-        if m.get("status_hint") == "uncertain":
-            store.set_status(oid2, "uncertain", m.get("status_reason") or "Statut à confirmer")
+        for k in ("domains", "institution", "found_via", "manual_note", "title"):
+            store.offers[oid2]["obj"][k] = o.get(k)
+        for k, v in (m.get("fields") or {}).items():
+            store.offers[oid2]["obj"][k] = v
+        apply_review(store, oid2, review, o)
         seen.add(oid2)
         stats["candidates"] += 1
         stats["new"] += int(is_new)
@@ -786,15 +997,17 @@ def make_notifications(con, store: Store, threshold: int):
 def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bool = True, threshold: int = 50, country: str = "ch") -> dict:
     CTX["cc"] = country
     con = db()
+    purged = purge_out_of_scope(con)
     http = Http()
     ts = now_iso()
     cur = con.execute("INSERT INTO runs(started, trigger) VALUES(?,?)", (ts, trigger))
     run_id = cur.lastrowid
     con.commit()
     store = Store(con)
+    totals_recheck = recheck_existing(con, store)
     seen: set[str] = set()
     healthy: set[str] = {"manuel"}  # sources ayant réellement renvoyé des annonces lors de ce passage
-    totals = {"sources_ok": 0, "sources_ko": 0, "items": 0, "candidates": 0, "new": 0}
+    totals = {"sources_ok": 0, "sources_ko": 0, "items": 0, "candidates": 0, "new": 0, "purged": purged, "rechecked_removed": totals_recheck}
     for src in sources_for(country):
         if only and src["id"] not in only:
             continue

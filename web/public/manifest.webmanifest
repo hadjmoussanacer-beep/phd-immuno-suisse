@@ -1,7 +1,7 @@
 {
-  "name": "PhD Immuno Europe — doctorats en immunologie (Suisse, France)",
-  "short_name": "PhD Immuno",
-  "description": "Offres de doctorat en immunologie en Suisse et en France, contacts vérifiés et suivi des candidatures.",
+  "name": "Postdoc Immuno Europe — emplois postdoctoraux en immunologie (Suisse, France)",
+  "short_name": "Postdoc Immuno",
+  "description": "Emplois postdoctoraux en immunologie en Suisse et en France, offres vérifiées, contacts et suivi des candidatures.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",

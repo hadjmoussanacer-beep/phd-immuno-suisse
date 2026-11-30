@@ -136,7 +136,7 @@ def main():
             subs = requests.get(f"{URL}/rest/v1/push_subscriptions?select=subscription", headers=S, timeout=30).json()
             ok = 0
             for s in subs:
-                webpush(subscription_info=s["subscription"], data=json.dumps({"title": "PhD Immuno Suisse", "body": "Notification de test : les alertes fonctionnent ✔", "url": "#/"}),
+                webpush(subscription_info=s["subscription"], data=json.dumps({"title": "Postdoc Immuno Europe", "body": "Notification de test : les alertes fonctionnent ✔", "url": "#/"}),
                         vapid_private_key=os.environ["VAPID_PRIVATE_KEY"], vapid_claims={"sub": os.environ["VAPID_SUBJECT"]}, ttl=3600)
                 ok += 1
             check("Notification push de test envoyée", ok > 0, f"{ok} appareil(s) abonné(s)")

@@ -1,5 +1,5 @@
-/* Service worker PhD Immuno Europe : hors-ligne + notifications push. */
-const VERSION = "v3";
+/* Service worker Postdoc Immuno Europe : hors-ligne + notifications push. */
+const VERSION = "v4-postdoc";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("push", (e) => {
-  let d = { title: "PhD Immuno Suisse", body: "Nouvelle alerte", url: "#/nouveautes" };
+  let d = { title: "Postdoc Immuno Europe", body: "Nouvel emploi postdoctoral", url: "#/nouveautes" };
   try { d = { ...d, ...e.data.json() }; } catch { /* texte brut */ }
   e.waitUntil(self.registration.showNotification(d.title, { body: d.body, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: d.url }, tag: d.url }));
 });

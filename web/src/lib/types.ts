@@ -34,7 +34,7 @@ export type Offer = {
   id: string;
   title: string;
   title_fr?: string | null;
-  kind: "offre" | "programme" | "financement";
+  kind: "offre";
   institution: string;
   lab: string | null;
   city: string | null;
@@ -79,19 +79,17 @@ export type Offer = {
   manual_note?: string | null;
   country: "ch" | "fr";
   currency: "CHF" | "EUR";
-  category: "ouverte" | "prochaine" | "programme" | "financement" | "a_confirmer" | "archivee";
+  category: "ouverte" | "a_verifier" | "archivee";
+  job_level?: "postdoc" | "à vérifier";
+  level_reason?: string;
+  review_reasons?: string[];
+  apply_check?: { ok: boolean | null; code: number | null; checked_at: string; how: string };
+  found_via?: string | null;
   region?: string | null;
   department?: string | null;
   dept_code?: string | null;
-  doctoral_school?: string | null;
   unit_code?: string | null;
-  thesis_director?: string | null;
-  thesis_codirector?: string | null;
-  funding_types?: string[];
-  funding_status?: string | null;
   documents?: string | null;
-  admission?: string | null;
-  cifre?: boolean;
   // détail uniquement
   text_original?: string;
   text_fr?: string | null;

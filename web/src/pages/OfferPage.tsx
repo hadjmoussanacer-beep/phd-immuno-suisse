@@ -34,10 +34,9 @@ export default function OfferPage({ cc, id, version }: { cc: CC; id: string; ver
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap gap-1.5 mb-2">
               {o.is_new && <span className="chip chip-new">Nouvelle offre</span>}
-              {o.kind === "programme" && <span className="chip chip-info">Programme doctoral</span>}
+              {o.category === "a_verifier" ? <span className="chip chip-warn">À vérifier</span> : o.category === "ouverte" && <span className="chip chip-ok">Emploi postdoctoral vérifié</span>}
               <StatusChip o={o} />
               <DeadlineChip o={o} />
-              {o.funded && <span className="chip chip-ok">Financé</span>}
             </div>
             <h1 className="text-xl sm:text-2xl font-bold leading-tight">{showTitle}</h1>
             {showTitle !== o.title && <p className="text-sm subtle mt-1" lang={o.lang}>Intitulé original : {o.title}</p>}
@@ -50,7 +49,13 @@ export default function OfferPage({ cc, id, version }: { cc: CC; id: string; ver
             <b>{STATUS_LABEL[o.status]}</b>{o.status_reason ? ` — ${o.status_reason}` : ""}
           </div>
         )}
-        {o.manual_note && <p className="mt-3 text-sm muted flex gap-2"><Icon name="info" size={15} className="mt-0.5" /> {o.manual_note}</p>}
+        {(o.review_reasons || []).length > 0 && (
+          <div className="mt-3 text-sm rounded-lg p-3 bg-[var(--color-warn-soft)]">
+            <b>Pourquoi cette offre est « À vérifier » :</b>
+            <ul className="list-disc ml-5 mt-1">{o.review_reasons!.map((r, i) => <li key={i}>{r}</li>)}</ul>
+          </div>
+        )}
+        {o.manual_note &&<p className="mt-3 text-sm muted flex gap-2"><Icon name="info" size={15} className="mt-0.5" /> {o.manual_note}</p>}
         <div className="flex flex-wrap gap-2 mt-4">
           <a className="btn btn-primary" href={o.apply_url || o.url} target="_blank" rel="noreferrer"><Icon name="ext" size={16} /> {o.apply_url ? "Candidater" : "Voir l'annonce officielle"}</a>
           {o.apply_url && <a className="btn" href={o.url} target="_blank" rel="noreferrer"><Icon name="link" size={16} /> Annonce officielle</a>}
@@ -69,35 +74,34 @@ export default function OfferPage({ cc, id, version }: { cc: CC; id: string; ver
               {cc === "fr"
                 ? fact("Ville, département, région", o.city, `${o.city}${o.department ? `, ${o.department}${o.dept_code ? ` (${o.dept_code})` : ""}` : ""}${o.region ? ` — ${o.region}` : ""}`)
                 : fact("Ville et canton", o.city, `${o.city}${o.canton_name ? ` (${o.canton_name})` : ""}`)}
-              {cc === "fr" && fact("École doctorale", o.doctoral_school)}
               {cc === "fr" && fact("Unité de recherche (UMR…)", o.unit_code)}
-              {cc === "fr" && fact("Directeur·rice de thèse", o.thesis_director)}
-              {cc === "fr" && fact("Codirecteur·rice", o.thesis_codirector)}
-              {fact("Domaines de recherche", o.domains, o.domains.join(" · "))}
+              {fact("Pays", cc === "fr" ? "France" : "Suisse")}
+              {fact("Domaine scientifique", o.domains, o.domains.join(" · "))}
+              {fact("Niveau du poste", o.job_level, <>{o.job_level === "postdoc" ? "Postdoctoral (doctorat exigé)" : "À vérifier"}{o.level_reason && <div className="text-xs subtle mt-0.5">{o.level_reason}</div>}</>)}
               {fact("Type de contrat", o.contract_type)}
-              {fact("Durée du doctorat", o.duration)}
+              {fact("Durée du contrat", o.duration)}
               {fact("Rémunération brute", sal, sal && <>
                 {money(sal.annual_min, cur)}{sal.annual_max && sal.annual_max !== sal.annual_min ? ` – ${money(sal.annual_max, cur)}` : ""} / an{sal.annual_computed ? " (calculé ×12)" : ""}<br />
                 {money(sal.monthly_min, cur)}{sal.monthly_max && sal.monthly_max !== sal.monthly_min ? ` – ${money(sal.monthly_max, cur)}` : ""} / mois{sal.monthly_computed ? " (calculé ÷12)" : ""}
                 {fx?.eur_chf && sal.monthly_min && <div className="text-xs subtle mt-0.5">≈ {cur === "EUR" ? money(sal.monthly_min * fx.eur_chf, "CHF") : money(sal.monthly_min / fx.eur_chf, "EUR")} / mois (taux BCE 1 € = {fx.eur_chf} CHF du {fmtShort(fx.date)}, indicatif ; coût de la vie non comparable)</div>}
                 <div className="text-xs subtle mt-0.5">Extrait : « {sal.text} »</div></>)}
-              {cc === "fr" && fact("Type de financement", (o.funding_types || []).length ? o.funding_types : null, <>{(o.funding_types || []).join(" · ")}{o.funding_status && <div className="text-xs subtle mt-0.5">Statut du financement : {o.funding_status}</div>}</>)}
-              {fact("Financement", o.funded == null ? (cc === "fr" && o.funding_status === "à obtenir" ? "Financement à obtenir" : null) : o.funding || (o.funded ? "Oui" : "Non"))}
-              {cc === "fr" && fact("Conditions d'admission", o.admission)}
               {cc === "fr" && fact("Documents à fournir", o.documents)}
               {fact("Langues requises", o.languages, o.languages.join(", "))}
               {fact("Diplôme exigé", o.degree)}
+              {fact("Qualifications requises", o.requirements, <div className="whitespace-pre-line text-sm">{o.requirements}</div>)}
+              {fact("Missions", o.missions, <div className="whitespace-pre-line text-sm">{o.missions}</div>)}
               {fact("Expérience demandée", o.experience || o.experience_level, <>{o.experience_level}{o.experience && <div className="text-xs subtle mt-0.5">« {o.experience} »</div>}</>)}
               {fact("Date de publication", o.date_published, fmtDate(o.date_published))}
               {fact("Date limite de candidature", o.deadline || o.deadline_note, <>{o.deadline ? fmtDate(o.deadline) : ""}{o.deadline_note && <div className="text-xs subtle mt-0.5">{o.deadline_note}</div>}</>)}
               {fact("Prise de poste", o.start_date, /^\d{4}/.test(o.start_date || "") ? fmtDate(o.start_date) : o.start_date)}
               {fact("Lien officiel", o.url, <a className="underline break-all" href={o.url} target="_blank" rel="noreferrer">{o.url}</a>)}
-              {fact("Lien pour candidater", o.apply_url, <a className="underline break-all" href={o.apply_url!} target="_blank" rel="noreferrer">{o.apply_url}</a>)}
+              {fact("Lien pour candidater", o.apply_url, <><a className="underline break-all" href={o.apply_url!} target="_blank" rel="noreferrer">{o.apply_url}</a>{o.apply_check && <div className="text-xs subtle mt-0.5">{o.apply_check.ok === true ? "✓ Lien fonctionnel" : o.apply_check.ok === false ? "✗ Lien en échec" : "Lien non testable automatiquement"}{o.apply_check.code ? ` (HTTP ${o.apply_check.code})` : ""} — {o.apply_check.how}, {fmtDate(o.apply_check.checked_at, true)}</div>}</>)}
+              {fact("Trouvée via", o.found_via)}
               {fact("Dernière vérification", o.last_verified, `${fmtDate(o.last_verified, true)} (${o.verification_status})`)}
             </dl>
           </Section>
 
-          <Section title="Description du projet" right={o.lang !== "fr" && o.text_fr ? (
+          <Section title="Description du poste"right={o.lang !== "fr" && o.text_fr ? (
             <div className="inline-flex rounded-lg border hair p-0.5 text-xs font-semibold">
               <button className={cls("px-2.5 py-1 rounded-md", lang === "fr" && "bg-[var(--color-brand)] text-white")} onClick={() => setLang("fr")}>Français</button>
               <button className={cls("px-2.5 py-1 rounded-md", lang === "orig" && "bg-[var(--color-brand)] text-white")} onClick={() => setLang("orig")}>Original ({o.lang.toUpperCase()})</button>

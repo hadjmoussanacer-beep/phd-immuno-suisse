@@ -362,8 +362,6 @@ def extract_contract(text: str) -> str | None:
     m = re.search(r"\b(\d{2,3})\s?(?:-|–)?\s?(\d{2,3})?\s?%", text)
     if m and 20 <= int(m.group(1)) <= 100:
         parts.append(f"taux {m.group(1)}{'–' + m.group(2) if m.group(2) else ''} %")
-    if re.search(r"industrial phd|industrie", low):
-        parts.append("doctorat industriel")
     return ", ".join(parts) or None
 
 
@@ -521,8 +519,6 @@ def infer_role(email: str, text: str) -> str:
     i = text.find(email)
     ctx = strip_accents(text[max(0, i - 220): i + 60]).lower() if i >= 0 else ""
     if GENERIC_LOCAL.match(local) or re.search(r"human resources|ressources humaines|personalabteilung|personaldienst|\bhr\b|recruit", ctx):
-        if re.search(r"phd|doctora|graduate|program", local + ctx):
-            return "Coordination du programme doctoral (adresse indiquée dans l'annonce)"
         return "Candidatures / recrutement (adresse indiquée dans l'annonce)"
     if re.search(r"coordinat", ctx):
         return "Coordinateur·rice (selon l'annonce)"

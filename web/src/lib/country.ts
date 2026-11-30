@@ -7,11 +7,11 @@ export const COUNTRY: Record<CC, {
   center: [number, number]; zoom: number;
 }> = {
   ch: {
-    name: "Suisse", long: "Doctorats en immunologie en Suisse", flag: "🇨🇭", accent: "#d52b1e", accentSoft: "#fdeceb",
+    name: "Suisse", long: "Emplois postdoctoraux en immunologie en Suisse", flag: "🇨🇭", accent: "#d52b1e", accentSoft: "#fdeceb",
     currency: "CHF", geoLabel: "Canton", geoField: "canton_name", center: [46.8, 8.2], zoom: 8,
   },
   fr: {
-    name: "France", long: "Doctorats en immunologie en France", flag: "🇫🇷", accent: "#0055a4", accentSoft: "#e8f0fa",
+    name: "France", long: "Emplois postdoctoraux en immunologie en France", flag: "🇫🇷", accent: "#0055a4", accentSoft: "#e8f0fa",
     currency: "EUR", geoLabel: "Région", geoField: "region", subGeoLabel: "Département", subGeoField: "department",
     center: [46.6, 2.4], zoom: 6,
   },
@@ -42,21 +42,15 @@ export function money(n: number | undefined | null, cur: "CHF" | "EUR"): string 
   return cur === "CHF" ? `CHF ${v}` : `${v} €`;
 }
 
-export const CATEGORY_ORDER = ["ouverte", "prochaine", "programme", "financement", "a_confirmer", "archivee"] as const;
+export const CATEGORY_ORDER = ["ouverte", "a_verifier", "archivee"] as const;
 export type Category = (typeof CATEGORY_ORDER)[number];
 export const CATEGORY_LABEL: Record<Category, string> = {
-  ouverte: "Offres ouvertes",
-  prochaine: "Prochaines ouvertures",
-  programme: "Programmes doctoraux",
-  financement: "Bourses et financements",
-  a_confirmer: "À confirmer",
+  ouverte: "Emplois vérifiés",
+  a_verifier: "À vérifier",
   archivee: "Archives",
 };
 export const CATEGORY_HELP: Record<Category, string> = {
-  ouverte: "Postes de doctorat publiés, page officielle vérifiée et candidature possible.",
-  prochaine: "Appels annoncés ou récurrents dont la période de candidature n'est pas encore ouverte.",
-  programme: "Écoles et programmes doctoraux : un appel commun pour plusieurs projets.",
-  financement: "Dispositifs de financement (CIFRE, fondations…) à associer à un projet de thèse.",
-  a_confirmer: "Annonces encore en ligne mais dont la disponibilité n'est pas certaine : vérifiez auprès du contact.",
+  ouverte: "Emplois postdoctoraux rémunérés : niveau postdoctoral confirmé, doctorat exigé, offre active, page officielle et lien de candidature vérifiés.",
+  a_verifier: "Offres plausibles mais ambiguës (rémunération, niveau, financement ou lien à confirmer) : la raison est indiquée sur chaque offre.",
   archivee: "Offres expirées, pourvues ou retirées.",
 };

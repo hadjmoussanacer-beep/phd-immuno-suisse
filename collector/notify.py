@@ -46,7 +46,7 @@ def _toast(title: str, body: str):
         f"$x.GetElementsByTagName('text').Item(0).AppendChild($x.CreateTextNode('{t}')) > $null;"
         f"$x.GetElementsByTagName('text').Item(1).AppendChild($x.CreateTextNode('{b}')) > $null;"
         "$n = [Windows.UI.Notifications.ToastNotification]::new($x);"
-        "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('PhD Immuno Suisse').Show($n)"
+        "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Postdoc Immuno Europe').Show($n)"
     )
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=30)
 
@@ -56,8 +56,8 @@ def _email(cfg, notes):
     if not (s["host"] and s["user"] and s["password"] and s["to"]):
         return False
     lines = [f"• {n['title']}\n  {n['body']}\n  {cfg['site_url']}#/offre/{n['offer_id']}\n" for n in notes]
-    msg = MIMEText("Nouvelles alertes de la veille PhD Immunologie Suisse :\n\n" + "\n".join(lines), "plain", "utf-8")
-    msg["Subject"] = f"[PhD Immuno CH] {len(notes)} alerte(s)"
+    msg = MIMEText("Nouvelles alertes de la veille des emplois postdoctoraux en immunologie :\n\n" + "\n".join(lines), "plain", "utf-8")
+    msg["Subject"] = f"[Postdoc Immuno] {len(notes)} alerte(s)"
     msg["From"] = s["user"]
     msg["To"] = s["to"]
     with smtplib.SMTP(s["host"], s["port"], timeout=30) as sm:
@@ -103,7 +103,7 @@ def _push(cfg, notes, cc="ch", con=None):
                 and (not fav or geo.get(n["offer_id"]) in fav)]
         if not mine:
             continue
-        payload = {"title": f"{flag} " + (mine[0]["title"] if len(mine) == 1 else f"{len(mine)} nouvelles alertes PhD immunologie"),
+        payload = {"title": f"{flag} " + (mine[0]["title"] if len(mine) == 1 else f"{len(mine)} nouvelles alertes postdoc immunologie"),
                    "body": mine[0]["body"] if len(mine) == 1 else " · ".join(n["title"][:60] for n in mine[:3]),
                    "url": f"#/{cc}/offre/{mine[0]['offer_id']}" if len(mine) == 1 else f"#/{cc}/nouveautes"}
         try:
@@ -116,7 +116,7 @@ def _push(cfg, notes, cc="ch", con=None):
     return True
 
 
-def sync_offers_supabase(con):
+def sync_offers_supabase(con, cc: str | None = None):
     """Recopie les offres dans la table publique « offers » de Supabase (base de données en ligne)."""
     cfg = _cfg()
     if not (cfg["supabase_url"] and cfg["supabase_service_key"]):
@@ -136,12 +136,25 @@ def sync_offers_supabase(con):
     for i in range(0, len(rows), 200):
         resp = requests.post(cfg["supabase_url"].rstrip("/") + "/rest/v1/offers", headers=h, json=rows[i:i + 200], timeout=60)
         resp.raise_for_status()
+    # suppression en ligne des offres retirées de la base de ce pays (offres de doctorat purgées, etc.)
+    base = cfg["supabase_url"].rstrip("/") + "/rest/v1/offers"
+    keep = {r["id"] for r in rows}
+    cc = cc or "ch"
+    online = requests.get(base + "?select=id,data->>country", headers={"apikey": cfg["supabase_service_key"]}, timeout=60)
+    online.raise_for_status()
+    stale = [r["id"] for r in online.json() if (r.get("country") or "ch") == cc and r["id"] not in keep]
+    for i in range(0, len(stale), 50):
+        ids = ",".join(stale[i:i + 50])
+        d = requests.delete(base + f"?id=in.({ids})", headers={"apikey": cfg["supabase_service_key"]}, timeout=60)
+        d.raise_for_status()
+    if stale:
+        log.info("Supabase : %d offre(s) retirée(s) de la table en ligne (%s)", len(stale), cc)
     return True
 
 
 def dispatch(con, cc: str = "ch"):
     try:
-        sync_offers_supabase(con)
+        sync_offers_supabase(con, cc)
     except Exception as e:
         log.warning("Copie Supabase des offres : %r", e)
     cfg = _cfg()
@@ -151,7 +164,7 @@ def dispatch(con, cc: str = "ch"):
     if cfg["toast"]:
         try:
             pays = "France" if cc == "fr" else "Suisse"
-            n = dict(pending[0], title=f"[{pays}] " + pending[0]["title"]) if len(pending) == 1 else {"title": f"[{pays}] {len(pending)} nouvelles alertes PhD immunologie",
+            n = dict(pending[0], title=f"[{pays}] " + pending[0]["title"]) if len(pending) == 1 else {"title": f"[{pays}] {len(pending)} nouvelles alertes postdoc immunologie",
                                                        "body": " · ".join(p["title"][:50] for p in pending[:3])}
             _toast(n["title"], n["body"])
         except Exception as e:

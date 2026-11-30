@@ -9,7 +9,7 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
     const c = o.contacts.filter((x) => x.email || x.name);
     return {
       "Intitulé": o.title,
-      "Type": o.kind === "programme" ? "Programme doctoral" : "Offre",
+      "Niveau": o.job_level === "postdoc" ? "Postdoctoral" : "À vérifier",
       "Établissement": o.institution,
       "Laboratoire": o.lab || ND,
       "Pays": o.country === "fr" ? "France" : "Suisse",
@@ -17,12 +17,8 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
       "Canton / Région": (o.country === "fr" ? o.region : o.canton_name) || ND,
       "Département": o.department || "",
       "Catégorie": o.category || "",
-      "École doctorale": o.doctoral_school || "",
       "Unité (UMR…)": o.unit_code || "",
-      "Directeur·rice de thèse": o.thesis_director || "",
-      "Codirecteur·rice": o.thesis_codirector || "",
-      "Type de financement": (o.funding_types || []).join(" ; "),
-      "CIFRE": o.cifre ? "oui" : "",
+      "Raisons « À vérifier »": (o.review_reasons || []).join(" ; "),
       "Domaines": o.domains.join(" ; "),
       "Score /100": o.score.total,
       "Statut": o.status,
@@ -30,11 +26,12 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
       "Date de publication": o.date_published || ND,
       "Date limite": o.deadline || o.deadline_note || ND,
       "Prise de poste": o.start_date || ND,
-      "Durée": o.duration || ND,
+      "Durée du contrat": o.duration || ND,
       "Contrat": o.contract_type || ND,
-      "Financement": o.funded === true ? "Oui" : o.funded === false ? "Non" : ND,
       "Salaire annuel brut": o.salary?.annual_min ? `${o.salary.annual_min}–${o.salary.annual_max} ${o.currency || "CHF"}` : ND,
       "Langues": o.languages.join(", ") || ND,
+      "Qualifications requises": (o.requirements || ND).slice(0, 500),
+      "Missions": (o.missions || ND).slice(0, 500),
       "Contacts": c.map((x) => `${x.name || "?"} <${x.email || "e-mail non publié"}> (${x.role})`).join(" | ") || ND,
       "Lien annonce": o.url,
       "Lien candidature": o.apply_url || ND,
@@ -90,7 +87,7 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 
 export function exportCsv(kind: "offres" | "contacts", offers: Offer[], labs: Lab[], tracking: Record<string, Tracking>) {
   const rows = kind === "offres" ? offerRows(offers, tracking) : contactRows(offers, labs);
-  download(`phd-immuno-${kind}-${stamp()}.csv`, new Blob(["﻿" + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
+  download(`postdoc-immuno-${kind}-${stamp()}.csv`, new Blob(["﻿" + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
 }
 
 export async function exportXlsx(offers: Offer[], labs: Lab[], tracking: Record<string, Tracking>) {
@@ -110,11 +107,11 @@ export async function exportXlsx(offers: Offer[], labs: Lab[], tracking: Record<
     "Laboratoires",
   );
   const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-  download(`phd-immuno-suisse-${stamp()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  download(`postdoc-immuno-${stamp()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
 }
 
 export function exportBackup(tracking: Record<string, Tracking>) {
-  download(`phd-immuno-sauvegarde-${stamp()}.json`, new Blob([JSON.stringify(tracking, null, 1)], { type: "application/json" }));
+  download(`postdoc-immuno-sauvegarde-${stamp()}.json`, new Blob([JSON.stringify(tracking, null, 1)], { type: "application/json" }));
 }
 
 
@@ -126,5 +123,5 @@ export async function exportXlsxCountries(offers: { ch: Offer[]; fr: Offer[] }, 
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contactRows(offers.ch, labs.ch)), "Suisse – contacts");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contactRows(offers.fr, labs.fr)), "France – contacts");
   const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-  download(`phd-immuno-europe-${stamp()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  download(`postdoc-immuno-europe-${stamp()}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
 }

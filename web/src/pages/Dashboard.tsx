@@ -35,12 +35,12 @@ export default function Dashboard({ cc, version }: { cc: CC; version: number }) 
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        {tile("offres ouvertes", cats.ouverte ?? 0, `#/${cc}/offres`)}
+        {tile("emplois postdoctoraux vérifiés", cats.ouverte ?? 0, `#/${cc}/offres`)}
         {tile("nouvelles cette semaine", meta.counts.new7, `#/${cc}/nouveautes`)}
         {tile("laboratoires", meta.counts.labs, `#/${cc}/laboratoires`)}
       </div>
 
-      <Section title="Parcourir les opportunités">
+      <Section title="Parcourir les emplois postdoctoraux">
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {CATEGORY_ORDER.map((k) => (
             <a key={k} href={`#/${cc}/offres?cat=${k}`} className="rounded-xl border hair p-3 no-underline text-inherit hover:bg-black/5 dark:hover:bg-white/5 flex gap-3 items-start">
@@ -50,7 +50,7 @@ export default function Dashboard({ cc, version }: { cc: CC; version: number }) 
           ))}
           <a href={`#/${cc}/laboratoires`} className="rounded-xl border hair p-3 no-underline text-inherit hover:bg-black/5 dark:hover:bg-white/5 flex gap-3 items-start">
             <span className="text-xl" style={{ color: C.accent }}><Icon name="mail" /></span>
-            <span><b className="text-sm">Candidatures spontanées</b><span className="block text-xs muted mt-0.5">Écrire directement aux laboratoires de l'annuaire (modèle d'e-mail fourni).</span></span>
+            <span><b className="text-sm">Candidatures spontanées</b><span className="block text-xs muted mt-0.5">Proposer sa candidature de postdoc directement aux laboratoires de l'annuaire (modèle d'e-mail fourni).</span></span>
           </a>
         </div>
       </Section>
@@ -74,7 +74,7 @@ export default function Dashboard({ cc, version }: { cc: CC; version: number }) 
           </ul>
         </Section>
         <Section title="Nouveautés" right={<a className="text-sm underline muted" href={`#/${cc}/nouveautes`}>Tout voir</a>}>
-          {fresh.length === 0 ? <p className="text-sm nd">Pas de nouvelle offre cette semaine.</p> : <div className="grid gap-3">{fresh.map((o) => <OfferCard key={o.id} o={o} />)}</div>}
+          {fresh.length === 0 ? <p className="text-sm nd">Pas de nouvel emploi postdoctoral cette semaine.</p> : <div className="grid gap-3">{fresh.map((o) => <OfferCard key={o.id} o={o} />)}</div>}
         </Section>
       </div>
     </div>

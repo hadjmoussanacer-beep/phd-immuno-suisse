@@ -1,49 +1,155 @@
-"""Classification : doctorat ou non, pertinence immunologie, domaines, localisation suisse."""
+"""Classification : emploi POSTDOCTORAL ou non, pertinence immunologie, domaines, localisation suisse.
+
+Depuis le 2026-11-30, la plateforme recherche exclusivement des emplois rémunérés de niveau postdoctoral.
+Les offres de doctorat (PhD student, doctorant, contrat doctoral, thèse, CIFRE, programmes doctoraux), les stages,
+masters, formations et bourses qui ne sont pas un emploi sont rejetés. Attention : « PhD required » dans une offre
+d'emploi est un critère FAVORABLE (doctorat exigé) et n'entraîne jamais de rejet."""
 from __future__ import annotations
 
 import re
 
 from .extract import strip_accents
 
-# ---------------------------------------------------------------- doctorat
+# ---------------------------------------------------------------- niveau postdoctoral
 
-PHD_RE = re.compile(
-    r"(\bph\.?\s?d\b|\bphd\b|(?<![a-z-])doctoral|doctorant|doctorante|doktorand|doktorat|doktorierende|dottorand|dottorato|"
-    r"doctorate|md[- /]?ph\.?d|predoc|assistant[\w·\-]*\s+doctorant|assistant-e doctorant|assistant\(e\) doctorant|"
-    r"(?<![a-z-])doctorat\b|\bthese\b|\bthesis\b|contrat doctoral|\bcifre\b)",
+# Intitulés recherchés (anglais, français, allemand, italien)
+POSTDOC_TITLE = re.compile(
+    r"(post[- ]?doc|post[- ]?doctoral|postdoctoral|post[- ]?doctorant|postdoctorant|post[- ]?doctorat|"
+    r"chercheu(r|se)\s+(post[- ]?doc|contractuel)|chercheur\.?e?\s+contractuel|"
+    r"wissenschaftliche[rn]?\s+mitarbeiter(in)?\s*\(?(postdoc|mit doktorat|mit promotion)|"
+    r"ricercat(ore|rice)\s+post[- ]?dottorat|assegnista di ricerca)",
     re.I,
 )
-STRONG_PHD = re.compile(
-    r"(ph\.?\s?d\.?[- ]?(student|candidate|position|researcher|fellow|project|studentship|stelle|opportunit|positions)|(?<![a-z-])doctoral (student|candidate|position|researcher|assistant|fellow)|"
-    r"doktorand|(?<![a-z-])doctorant|dottorand|(?<![a-z-])doctoral/postdoctoral|phd/postdoc|phd or postdoc|md[- /]?phd|phd program|"
-    r"offre de these|sujet de these|\bthese\b|contrat doctoral|(?<![a-z-])doctorat\b)",
+# Intitulés pouvant correspondre à un profil postdoctoral si le doctorat est exigé dans l'annonce
+MAYBE_POSTDOC_TITLE = re.compile(
+    r"(research scientist|\bscientist\b|research associate|research fellow|staff scientist|junior scientist|"
+    r"wissenschaftliche[rn]?\s+mitarbeiter|oberassistent|scientific collaborator|collaborat(eur|rice) scientifique|"
+    r"chercheu(r|se)\b|ricercat(ore|rice)\b|research (position|investigator)|early[- ]career (researcher|scientist))",
     re.I,
 )
-NOT_PHD_TITLE = re.compile(
-    r"(post[- ]?doc|postdoctoral|post-doctoral|oberassist|professor|professur|professeur|tenure|technician|technicien|"
-    r"laborant|scientist|engineer|ingenieur|manager|lecturer|intern\b|internship|praktik|stage\b|stagiaire|"
-    r"assistant professor|research associate|senior|head of|director|leiter|chef de|bioinformatician|study nurse|"
-    r"master thesis|masterarbeit|travail de master|bachelor|alternance|apprenti|stage de master|stage m2|"
-    r"charge de recherche|maitre de conferences|praticien|\binterne\b)",
+# Intitulés de doctorat et assimilés : jamais publiés
+PHD_STUDENT_TITLE = re.compile(
+    r"(ph\.?\s?d\.?[- ]?(student|candidate|position|studentship|stelle|opportunit|positions|project|program|fellow(ship)?\b|scholarship|thesis)|"
+    r"(?<![a-z-])doctoral (student|candidate|position|researcher|assistant|program|school|studies|fellow(ship)?)|"
+    r"doktorand|doktorat(s)?stelle|(?<![a-z-])doctorant|dottorand|dottorato|predoc|pre-doc|"
+    r"offre de these|sujet de these|proposition de these|\bthese\b|\bthesis\b|contrat doctoral|\bcifre\b|"
+    r"(?<![a-z-])doctorat\b|\bmd[- /]?ph\.?d\b|\bphd\b(?!.{0,25}(required|requis|holder|graduate|degree|or equivalent|obtained)))",
+    re.I,
+)
+# Ni un emploi postdoctoral ni un poste de chercheur sous contrat
+NOT_JOB_TITLE = re.compile(
+    r"(\bintern\b|internship|praktik|\bstage\b|stagiaire|alternan|apprenti|\bmasters?\b|masterarbeit|\bbachelor\b|"
+    r"summer school|winter school|\bcourse\b|\bformation\b|\bworkshop\b|\bwebinar\b|\bcongres\b|\bconference\b|"
+    r"\bprize\b|\baward\b|\bprix\b|call for (applications|proposals)|appel (a|aux) (projets|candidatures)|"
+    r"\bgrant\b|\bbourses?\b|scholarship|travel fellowship|fellowships? (program|programme|scheme|call)|"
+    r"programme de bourses?)",
+    re.I,
+)
+# Niveaux hors postdoc (postes permanents de cadre, techniques, enseignants, cliniques)
+NOT_POSTDOC_LEVEL = re.compile(
+    r"(\bprofessor|professur|professeur|tenure|\blecturer\b|maitre de conferences|charge(e)? de recherche|"
+    r"directeur de recherche|group leader|team leader|chef d'equipe|head of|\bdirector\b|leiter|\bchef de\b|"
+    r"principal (scientist|investigator)|senior (scientist|manager|director)|\bmanager\b|associate director|"
+    r"technician|technicien|laborant|\bengineer\b|ingenieur(?! de recherche)|study nurse|infirmi|"
+    r"praticien|\binterne\b|\bresident\b|clinical research associate|\bcra\b|"
+    r"bioinformatician|data manager|lab manager|animal caretaker|animalier|secretar|administrat)",
+    re.I,
+)
+PHD_REQUIRED = re.compile(
+    r"(ph\.?\s?d\.?|doctorate|doctoral degree|doctorat|docteur|doktorat|promotion|dottorato|\bdr\.? ?(rer|med|sc)|"
+    r"m\.?d\.?[ /-]?ph\.?d)",
+    re.I,
+)
+PHD_REQUIRED_STRONG = re.compile(
+    r"(ph\.?\s?d\.?\s*(degree|in|is required|required|holder|or equivalent|or md|/md|completed|obtained)|"
+    r"(hold|have|completed|obtained|awarded|possess)\s+(a|your)\s+(ph\.?\s?d|doctora)|doctoral degree|doctorate in|"
+    r"titulaire d'un doctorat|doctorat (en|obtenu|exige|requis|de|dans)|docteur (en|es|d'universite)|"
+    r"abgeschlossene[nr]? (promotion|doktorat)|promotion in|doktorat in|dottorato di ricerca|"
+    r"postdoctoral experience|within \d+ years (of|after) (your )?(ph\.?\s?d|doctora)|recent(ly)? (ph\.?\s?d|doctora))",
+    re.I,
+)
+PAID_SIGNAL = re.compile(
+    r"(salary|salaire|remuneration|gehalt|lohn|stipendio|retribu|\bchf\b|\beur\b|€|\bk€|gross|brut|"
+    r"\bcdd\b|fixed[- ]term|temporary contract|employment|contrat de travail|contrat a duree|full[- ]time|"
+    r"part[- ]time|temps plein|anstellung|befristet|\d{2,3}\s?%|pensum|taux d'activite|workload|"
+    r"(snsf|eth|university|cantonal|federal) (guidelines|scales|regulations|salary)|grille|"
+    r"we offer|nous offrons|wir bieten|benefits|avantages|duration of (the )?(contract|appointment|position)|"
+    r"duree du contrat|duree de la mission|start(ing)? date|prise de (poste|fonction)|date d'embauche)",
+    re.I,
+)
+FUNDING_ONLY = re.compile(
+    r"(you will (have to |need to )?apply for (your own )?(funding|a fellowship)|candidates? (must|should|will) (secure|apply for|obtain) "
+    r"(their own |external )?(funding|fellowship)|support (you|candidates) (in|with) (applying|an application) (for|to) "
+    r"(a )?(marie|msca|embo|snsf|fellowship)|host(ing)? (a |an )?(msca|marie|embo|postdoctoral fellowship) (application|applicant)|"
+    r"expression of interest|aucun financement|sans financement|not funded|unfunded|self[- ]funded)",
+    re.I,
+)
+# Formats « PhD/Postdoc » : publiés seulement dans « À vérifier »
+MIXED_PHD_POSTDOC = re.compile(
+    r"((ph\.?\s?d\.?|doctoral|doctorant|doktorand)[\w:·()\-]*\s*(student|candidate)?\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*post[- ]?doc"
+    r"|post[- ]?doc\w*\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*(ph\.?\s?d|doctoral|doctorant|doktorand))",
+    re.I,
+)
+POSTDOC_TEXT = re.compile(
+    r"(postdoctoral (researcher|fellow|position|scientist|research)|post-doctoral (researcher|position|fellow)|"
+    r"post-?doctorant|postdoc position|chercheur post-?doctoral)",
     re.I,
 )
 
 
-def phd_status(title: str, text: str = "") -> tuple[bool, str]:
-    """(est_un_doctorat, raison)."""
-    t = strip_accents(title)
-    if STRONG_PHD.search(t):
-        return True, "intitulé de doctorat"
-    if NOT_PHD_TITLE.search(t):
-        return False, "intitulé de postdoc / autre poste"
-    if PHD_RE.search(t):
-        return True, "intitulé contenant PhD/doctorat"
-    # titres neutres : on regarde le début du texte
-    head = strip_accents(text[:1500])
-    if re.search(r"(phd student|doctoral student|doctoral candidate|doktorand|doctorant|phd candidate|phd position)", head, re.I) \
-            and not re.search(r"(postdoc|post-doc|postdoctoral)", head[:400], re.I):
-        return True, "annonce décrivant un poste de doctorant"
-    return False, "pas un poste de doctorat"
+def postdoc_status(title: str, text: str = "") -> tuple[str, str]:
+    """Niveau du poste : ('postdoc' | 'a_verifier' | 'rejet', raison).
+
+    - 'postdoc' : emploi postdoctoral rémunéré (ou poste de chercheur exigeant le doctorat, de profil postdoctoral) ;
+    - 'a_verifier' : offre plausible mais ambiguë (rémunération, niveau ou nature du poste à confirmer) ;
+    - 'rejet' : doctorat, stage, master, formation, bourse, poste permanent/technique/clinique, etc."""
+    t = strip_accents(title or "")
+    b = strip_accents(text or "")
+    head = b[:6000]
+    if NOT_JOB_TITLE.search(t):
+        return "rejet", "stage, master, formation, prix ou bourse : pas un emploi postdoctoral"
+    if MIXED_PHD_POSTDOC.search(t):
+        return "a_verifier", "intitulé mixte doctorat / postdoc : niveau à confirmer"
+    is_pd = bool(POSTDOC_TITLE.search(t))
+    if not is_pd and PHD_STUDENT_TITLE.search(t):
+        return "rejet", "offre de doctorat (PhD student / doctorant / thèse) : hors périmètre"
+    if not is_pd and NOT_POSTDOC_LEVEL.search(t):
+        return "rejet", "poste permanent, technique, clinique ou d'encadrement : pas un niveau postdoctoral"
+    if not is_pd:
+        if MAYBE_POSTDOC_TITLE.search(t):
+            if not PHD_REQUIRED.search(head):
+                return "rejet", "doctorat non exigé : pas un profil postdoctoral"
+            if re.search(r"senior|principal|\blead\b|head|director", t, re.I):
+                return "rejet", "poste senior : pas un niveau postdoctoral"
+            experienced = re.search(r"experienced|\bsenior\b|\bii\b|\biii\b", t, re.I) or re.search(
+                r"(\d+\+?\s*years? of (post[- ]?doc|postdoctoral|industry|industrial)|postdoctoral experience (is )?(required|mandatory|essential)|"
+                r"(several|multiple|\d+\+?) years? (of )?(post[- ]?doctoral|industry) experience)", head, re.I)
+            if PHD_REQUIRED_STRONG.search(head) and not experienced and (POSTDOC_TEXT.search(head) or re.search(
+                    r"early[- ]career|junior|fixed[- ]term|\bcdd\b|befristet|temporary|(recent|newly) (graduated|completed)", head, re.I)):
+                return "postdoc", "poste de chercheur exigeant le doctorat (profil postdoctoral, durée déterminée ou début de carrière)"
+            if experienced:
+                return "a_verifier", "poste de chercheur exigeant une expérience postdoctorale/industrielle : niveau possiblement supérieur au postdoc"
+            return "a_verifier", "poste de chercheur : doctorat mentionné, niveau postdoctoral à confirmer"
+        if POSTDOC_TEXT.search(head[:1500]):
+            return "a_verifier", "intitulé neutre, annonce décrivant un postdoc"
+        return "rejet", "pas un emploi postdoctoral"
+    # intitulé postdoctoral : contrôle de la nature du poste (emploi rémunéré ?)
+    if re.search(r"fellowship", t, re.I) and FUNDING_ONLY.search(head):
+        return "rejet", "appel à candidatures pour une bourse à obtenir : pas un emploi rémunéré"
+    if FUNDING_ONLY.search(head):
+        return "a_verifier", "financement du poste à confirmer (bourse à obtenir par le candidat ?)"
+    if b and not PAID_SIGNAL.search(b):
+        return "a_verifier", "rémunération / contrat non mentionnés dans l'annonce"
+    return "postdoc", "intitulé postdoctoral"
+
+
+# Détection des anciennes offres de DOCTORAT (purge de la base)
+PHD_RE = PHD_STUDENT_TITLE
+
+
+def is_phd_offer(title: str) -> bool:
+    t = strip_accents(title or "")
+    return bool(PHD_STUDENT_TITLE.search(t)) and not POSTDOC_TITLE.search(t)
 
 
 # ---------------------------------------------------------------- immunologie
@@ -61,6 +167,8 @@ INFECT = [
     r"infect", r"pathogen", r"\bviral", r"\bvirus", r"virolog", r"bacteri", r"parasit", r"malaria", r"tubercul",
     r"\bhiv\b", r"influenza", r"sepsis", r"antimicrob", r"microbiot", r"microbiome", r"host-microbe", r"host-pathogen",
     r"plasmodium", r"leishmania", r"trypanosom", r"fung", r"mycobact",
+    # oncologie (domaine recherché : oncologie et immuno-oncologie ; un lien immunologique reste exigé)
+    r"oncolog", r"cancer", r"tumou?r", r"leuka?emi", r"lymphoma", r"melanoma", r"carcinoma", r"metasta",
 ]
 CORE_RX = [re.compile(p, re.I) for p in CORE]
 INF_RX = [re.compile(p, re.I) for p in INFECT]
@@ -76,6 +184,7 @@ DOMAINS = [
     ("Microbiologie et immunologie", r"microbiol|microbiot|microbiome|host-microbe|host-pathogen|commensal"),
     ("Vaccinologie", r"vaccin"),
     ("Inflammation", r"inflamm|inflammasome|entzund"),
+    ("Oncologie", r"oncolog|cancer|tumou?r|leuka?emi|lymphoma|melanoma|carcinoma|metasta"),
     ("Allergologie et asthme", r"allerg|asthma|atopic|eczema|dermatitis"),
     ("Biologie cellulaire et moléculaire (immunologie)", r"signal(l)?ing|transcription|epigenet|single-cell|crispr|metabolism|proteomic|molecular mechanism"),
     ("Immunologie translationnelle", r"translational|patient|clinical|human samples|cohort|biomarker|md[- ]?phd"),
@@ -224,3 +333,15 @@ NON_SWISS = re.compile(
     r"mulhouse|strasbourg|konstanz|lorrach|heidelberg)\b",
     re.I,
 )
+
+
+def listing_candidate(title: str) -> bool:
+    """Pré-filtre sur l'intitulé d'une page de liste : postdoc, ou poste de chercheur à examiner ; jamais un doctorat."""
+    t = strip_accents(title or "")
+    if NOT_JOB_TITLE.search(t):
+        return False
+    if POSTDOC_TITLE.search(t):
+        return True
+    if PHD_STUDENT_TITLE.search(t) or NOT_POSTDOC_LEVEL.search(t):
+        return False
+    return bool(MAYBE_POSTDOC_TITLE.search(t))

@@ -5,24 +5,50 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from collector.classify import immuno_relevance, locate, normalize_institution, phd_status  # noqa: E402
+from collector.classify import immuno_relevance, listing_candidate, locate, normalize_institution, postdoc_status  # noqa: E402
 from collector.extract import (extract_contacts, extract_deadline, extract_duration, extract_funding,  # noqa: E402
                                extract_languages, extract_salary, extract_start, find_dates, name_for_email)
 from collector.pipeline import norm_title  # noqa: E402
 from collector.score import compute  # noqa: E402
 
 
-# ---------- doctorat / postdoc
-def test_phd_vs_postdoc():
-    assert phd_status("PhD Candidate Position in Immunology (100%)")[0]
-    assert phd_status("Doctoral Position in T cell biology")[0]
-    assert phd_status("Doktorandin / Doktorand Immunologie")[0]
-    assert phd_status("Poste de doctorant·e en immunologie")[0]
-    assert not phd_status("Postdoctoral position in B-cell pathobiology")[0]
-    assert not phd_status("Post-Doctoral Researcher in Immunology")[0]
-    assert not phd_status("Biostatistics PhD Summer Internship")[0]
-    assert not phd_status("Scientist Immunology")[0]
-    assert phd_status("Doctoral/Postdoctoral Position in X")[0]
+# ---------- périmètre : emplois POSTDOCTORAUX uniquement
+JOB = "We offer a fixed-term contract (2 years), salary according to university scales. PhD in immunology required."
+
+
+def test_postdoc_accepted():
+    for t in ["Postdoctoral Researcher - Experimental immunology (80-100%)", "Postdoctoral Fellow in T cell biology",
+              "Postdoctoral Scientist, Tumor Immunology", "Postdoctoral Research Associate in Immunology",
+              "Postdoctoral Research Position in Autoimmunity", "Postdoc in Immunology", "Post-doctorant(e) en immunologie (H/F)",
+              "Chercheur postdoctoral en immunologie (H/F)", "Chercheur contractuel en immunologie (H/F)"]:
+        assert postdoc_status(t, JOB)[0] == "postdoc", t
+        assert listing_candidate(t), t
+
+
+def test_phd_and_non_jobs_rejected():
+    for t in ["PhD Student in Immunology", "PhD Candidate Position in Immunology (100%)", "PhD Position in T cell biology",
+              "Doctoral Student - Immunology", "Doctoral Candidate in Infection Biology", "Doctorant H/F en immunologie",
+              "Doktorandin / Doktorand Immunologie", "Contrat doctoral – lymphocytes T", "Thèse CIFRE immunothérapie",
+              "Offre de thèse : inflammation", "Stage M2 immunologie", "Master thesis in immunology",
+              "Biostatistics PhD Summer Internship", "Summer school in immunology", "Bourse postdoctorale de la Fondation X",
+              "Postdoctoral Fellowship Program – call for applications 2027", "Professor of Immunology",
+              "Laboratory technician immunology", "Senior Scientist Immunology"]:
+        assert postdoc_status(t, JOB)[0] == "rejet", t
+
+
+def test_phd_required_is_favourable():
+    # « PhD required » dans une offre d'emploi est un critère favorable, jamais un motif de rejet
+    assert postdoc_status("Research Scientist, Immunology (PhD required)", JOB)[0] == "postdoc"
+    assert postdoc_status("Research Scientist Immunology", "Fixed-term position. PhD in immunology required. Postdoctoral experience is a plus.")[0] == "postdoc"
+    assert postdoc_status("Scientist Immunology", "Bachelor or Master degree in biology. Permanent position.")[0] == "rejet"
+
+
+def test_ambiguous_to_verify():
+    assert postdoc_status("PhD/Postdoc position in T cells", JOB)[0] == "a_verifier"
+    assert postdoc_status("Wissenschaftliche:r Mitarbeiter:in (Doktorand:in oder Postdoc) Immunologie", JOB)[0] == "a_verifier"
+    assert postdoc_status("Postdoc in immunology", "The lab studies T cells. Contact the PI.")[0] == "a_verifier"
+    assert postdoc_status("Postdoc in immunology", "Candidates must apply for their own funding (MSCA). " + JOB)[0] == "a_verifier"
+    assert postdoc_status("Research Scientist Immunology", "PhD in immunology. The team studies T cells.")[0] == "a_verifier"
 
 
 # ---------- pertinence immunologie
@@ -100,6 +126,7 @@ def test_score_missing_vs_unfavorable():
     assert s["total"] <= 100
     fund = [c for c in s["criteria"] if c["key"] == "funding"][0]
     assert fund["points"] == 0 and all(d["kind"] == "missing" for d in fund["details"])
+    assert fund["label"] == "Rémunération et conditions contractuelles"
     expired = dict(base, deadline=(dt.date.today() - dt.timedelta(days=3)).isoformat())
     fresh = [c for c in compute(expired)["criteria"] if c["key"] == "fresh"][0]
     assert fresh["points"] == 0 and fresh["details"][0]["kind"] == "unfavorable"
@@ -113,20 +140,18 @@ def test_score_missing_vs_unfavorable():
 
 def test_pdf_title_and_contact_dedupe():
     from collector.pipeline import dedupe_contacts, pdf_title
-    assert pdf_title("Supported by IRB\nPhD Position in T-Cell Specificity and\nAutoimmunity\nThe lab ...") == "PhD Position in T-Cell Specificity and Autoimmunity"
+    assert pdf_title("Supported by IRB\nPostdoctoral Position in T-Cell Specificity and\nAutoimmunity\nThe lab ...") == "Postdoctoral Position in T-Cell Specificity and Autoimmunity"
     cs = dedupe_contacts([{"name": "Prof. Samuel Nobs", "email": None}, {"name": "Samuel Philip Nobs", "email": "samuel.nobs@irb.usi.ch"}])
     assert [c["email"] for c in cs] == ["samuel.nobs@irb.usi.ch"]
 
 
 def test_france_detection_geo_fields():
-    from collector.classify import phd_status, immuno_relevance
+    from collector.classify import immuno_relevance
     from collector.geo_fr import locate_fr, normalize_institution_fr
     from collector.extract import extract_fr_fields, extract_salary
-    assert phd_status("Doctorant H/F en immunologie")[0]
-    assert phd_status("Thèse CIFRE immunothérapie")[0]
-    assert not phd_status("Post-doctorant(e) en immunologie (h/f)")[0]
-    assert not phd_status("Stage M2 immunologie")[0]
-    assert immuno_relevance("Contrat doctoral – lymphocytes T", "réponse immunitaire")["relevant"]
+    assert postdoc_status("Post-doctorant(e) en immunologie (h/f)", "CDD de 24 mois, rémunération selon grille.")[0] == "postdoc"
+    assert postdoc_status("Doctorant H/F en immunologie", "CDD")[0] == "rejet"
+    assert immuno_relevance("Post-doctorant – lymphocytes T", "réponse immunitaire")["relevant"]
     g = locate_fr("Villejuif")
     assert g["region"] == "Île-de-France" and g["dept_code"] == "94"
     assert "CIML" in normalize_institution_fr("Equipe du CIML, Marseille")[0]
@@ -135,3 +160,28 @@ def test_france_detection_geo_fields():
     assert extract_fr_fields("le texte souligné direction de thèse souligné et les").get("thesis_director") is None
     s = extract_salary("Rémunération : 2 200 € brut par mois", "EUR")
     assert s and s["monthly_min"] == 2200 and s["currency"] == "EUR"
+
+
+def test_purge_and_categories(tmp_path):
+    """Les offres de doctorat déjà enregistrées sont purgées ; une offre ambiguë n'est jamais « vérifiée »."""
+    import json
+    import sqlite3
+    from collector import pipeline
+    from collector.export import category
+    con = sqlite3.connect(tmp_path / "t.sqlite")
+    con.row_factory = sqlite3.Row
+    con.executescript(pipeline.SCHEMA)
+    for i, t in enumerate(["PhD Candidate Position in Immunology", "IMCBio International PhD Program"]):
+        con.execute("INSERT INTO offers(id,dkey,status,data,content_hash,first_seen,last_seen,last_verified,last_changed) VALUES(?,?,?,?,?,?,?,?,?)",
+                    (f"x{i}", "", "active", json.dumps({"title": t}), "", "2026-11-01", "2026-11-01", "2026-11-01T00:00:00+00:00", "2026-11-01"))
+    con.execute("INSERT INTO rejected(url,title,reason,source_id,ts) VALUES('u','Postdoc X','intitulé de postdoc','s','2026-11-30')")
+    assert pipeline.purge_out_of_scope(con) == 2
+    assert con.execute("SELECT COUNT(*) FROM offers").fetchone()[0] == 0
+    assert con.execute("SELECT COUNT(*) FROM purged").fetchone()[0] == 2
+    assert con.execute("SELECT COUNT(*) FROM rejected").fetchone()[0] == 0  # les postdocs autrefois rejetés seront réexaminés
+    assert pipeline.purge_out_of_scope(con) == 0
+    td = dt.date.today()
+    assert category({"job_level": "postdoc", "review_reasons": []}, "active", td) == "ouverte"
+    assert category({"job_level": "à vérifier", "review_reasons": ["x"]}, "uncertain", td) == "a_verifier"
+    assert category({"job_level": "postdoc", "review_reasons": ["lien"]}, "active", td) == "a_verifier"
+    assert category({"job_level": "postdoc"}, "expired", td) == "archivee"

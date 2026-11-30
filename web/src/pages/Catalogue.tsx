@@ -12,7 +12,7 @@ import { DeadlineChip, Empty, FavButton, Icon, ScoreBadge, StatusChip } from "..
 
 type F = {
   q: string; city: string; geo: string; sub: string; etab: string; domaine: string; langue: string; pub: string; dl: string;
-  contacts: boolean; funded: boolean; salary: boolean; cifre: boolean; ftype: string; exp: string; sort: string; fav: boolean; mine: boolean;
+  contacts: boolean; salary: boolean; contract: string; exp: string; sort: string; fav: boolean; mine: boolean;
 };
 const uniq = (a: (string | null | undefined)[]) => [...new Set(a.filter(Boolean) as string[])].sort((x, y) => x.localeCompare(y, "fr"));
 
@@ -26,8 +26,8 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
   const [cat, setCat] = useState<Category>((q.get("cat") as Category) || "ouverte");
   const [f, setF] = useState<F>({
     q: q.get("q") || "", city: "", geo: q.get("geo") || "", sub: "", etab: q.get("etab") || "", domaine: q.get("domaine") || "",
-    langue: "", pub: "", dl: "", contacts: q.get("contacts") === "1", funded: false, salary: false, cifre: q.get("cifre") === "1",
-    ftype: "", exp: "", sort: q.get("sort") || "nouveaute", fav: q.get("fav") === "1", mine: false,
+    langue: "", pub: "", dl: "", contacts: q.get("contacts") === "1", salary: false,
+    contract: "", exp: "", sort: q.get("sort") || "nouveaute", fav: q.get("fav") === "1", mine: false,
   });
   const [view, setView] = useState<"cartes" | "tableau">(() => (localStorage.getItem("phdimmuno.view") as "cartes") || "cartes");
   const [showFilters, setShowFilters] = useState(false);
@@ -40,7 +40,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
   const opts = useMemo(() => ({
     city: uniq(all.map((o) => o.city)), geo: uniq(all.map(geoOf)), sub: uniq(all.map((o) => o.department)),
     etab: uniq(all.map((o) => o.institution)), domaine: uniq(all.flatMap((o) => o.domains)), langue: uniq(all.flatMap((o) => o.languages)),
-    exp: uniq(all.map((o) => o.experience_level)), ftype: uniq(all.flatMap((o) => o.funding_types || [])),
+    exp: uniq(all.map((o) => o.experience_level)), contract: uniq(all.map((o) => (o.contract_type || "").split(",")[0] || null)),
   }), [all]);
 
   const list = useMemo(() => {
@@ -55,11 +55,9 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
       if (f.domaine && !o.domains.includes(f.domaine)) return false;
       if (f.langue && !o.languages.includes(f.langue)) return false;
       if (f.exp && o.experience_level !== f.exp) return false;
-      if (f.ftype && !(o.funding_types || []).includes(f.ftype)) return false;
+      if (f.contract && !(o.contract_type || "").startsWith(f.contract)) return false;
       if (f.contacts && !o.contacts.some((c) => c.verified && c.email)) return false;
-      if (f.funded && o.funded !== true) return false;
       if (f.salary && !o.salary) return false;
-      if (f.cifre && !o.cifre) return false;
       if (f.fav && !tracking[o.id]?.favorite) return false;
       if (f.mine && favRegions.length && !favRegions.includes(geoOf(o) || "")) return false;
       if (f.pub) {
@@ -82,7 +80,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
     return [...r].sort(by[f.sort] || by.nouveaute);
   }, [all, f, cat, tracking, favRegions]);
 
-  const activeFilters = [f.city, f.geo, f.sub, f.etab, f.domaine, f.langue, f.pub, f.dl, f.exp, f.ftype].filter(Boolean).length + [f.contacts, f.funded, f.salary, f.cifre, f.fav, f.mine].filter(Boolean).length;
+  const activeFilters = [f.city, f.geo, f.sub, f.etab, f.domaine, f.langue, f.pub, f.dl, f.exp, f.contract].filter(Boolean).length + [f.contacts, f.salary, f.fav, f.mine].filter(Boolean).length;
   const sel = (label: string, key: keyof F, values: string[], fmt?: (v: string) => string) => (
     <label className="grid gap-1 text-sm">
       <span className="text-xs font-semibold subtle uppercase tracking-wide">{label}</span>
@@ -102,7 +100,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Offres et appels – {C.name}</h1>
+          <h1 className="text-2xl font-bold tracking-tight"><Flag cc={cc} /> Emplois postdoctoraux – {C.name}</h1>
           <p className="text-sm muted">{CATEGORY_HELP[cat]}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -154,7 +152,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
               {sel("Ville", "city", opts.city)}
               {sel("Établissement", "etab", opts.etab)}
               {sel("Domaine scientifique", "domaine", opts.domaine)}
-              {cc === "fr" && sel("Type de financement", "ftype", opts.ftype)}
+              {sel("Type de contrat", "contract", opts.contract)}
               {sel("Langue requise", "langue", opts.langue)}
               {sel("Publiée depuis", "pub", ["1", "7", "30", "90"], (v) => (v === "1" ? "24 heures" : `${v} jours`))}
               {sel("Date limite", "dl", ["7", "30", "90", "365", "sans"], (v) => (v === "sans" ? "Sans date fixe" : `Dans ≤ ${v} jours`))}
@@ -162,12 +160,10 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1">
               {tog("Contact vérifié", "contacts")}
-              {tog("Doctorat financé", "funded")}
-              {tog(`Rémunération indiquée (${C.currency})`, "salary")}
-              {cc === "fr" && tog("Thèses CIFRE", "cifre")}
+              {tog(`Salaire indiqué (${C.currency})`, "salary")}
               {tog("Mes favoris", "fav")}
               {favRegions.length > 0 && tog(`Mes ${cc === "fr" ? "régions" : "cantons"} favoris`, "mine")}
-              {activeFilters > 0 && <button className="text-sm underline muted" onClick={() => set({ city: "", geo: "", sub: "", etab: "", domaine: "", langue: "", pub: "", dl: "", exp: "", ftype: "", contacts: false, funded: false, salary: false, cifre: false, fav: false, mine: false })}>Réinitialiser</button>}
+              {activeFilters > 0 && <button className="text-sm underline muted" onClick={() => set({ city: "", geo: "", sub: "", etab: "", domaine: "", langue: "", pub: "", dl: "", exp: "", contract: "", contacts: false, salary: false, fav: false, mine: false })}>Réinitialiser</button>}
             </div>
           </div>
         )}
@@ -176,7 +172,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
       {!offers && <p className="muted">Chargement…</p>}
       {offers && list.length === 0 && (
         <Empty title={`Aucune opportunité dans « ${CATEGORY_LABEL[cat]} »`}>
-          {cat === "ouverte" ? <>Consultez les <button className="underline" onClick={() => setCat("prochaine")}>prochaines ouvertures</button>, les <button className="underline" onClick={() => setCat("programme")}>programmes doctoraux</button> ou écrivez aux <a className="underline" href={`#/${cc}/laboratoires`}>laboratoires</a>.</> : "Élargissez les filtres."}
+          {cat === "ouverte" ? <>Consultez la catégorie <button className="underline" onClick={() => setCat("a_verifier")}>À vérifier</button> ou écrivez aux <a className="underline" href={`#/${cc}/laboratoires`}>laboratoires</a> (candidature spontanée de postdoc).</> : "Élargissez les filtres."}
         </Empty>
       )}
       {view === "cartes" ? (
@@ -190,7 +186,7 @@ export default function Catalogue({ cc, route, version }: { cc: CC; route: Route
                 <tr key={o.id} className="cursor-pointer" onClick={() => (window.location.hash = `/${cc}/offre/${o.id}`)}>
                   <td><ScoreBadge score={o.score.total} size="sm" /></td>
                   <td className="max-w-[340px]"><div className="font-semibold leading-snug">{o.title_fr && o.lang !== "fr" ? o.title_fr : o.title}</div>
-                    <div className="flex gap-1 mt-1 flex-wrap">{o.is_new && <span className="chip chip-new">Nouvelle</span>}{o.cifre && <span className="chip">CIFRE</span>}</div></td>
+                    <div className="flex gap-1 mt-1 flex-wrap">{o.is_new && <span className="chip chip-new">Nouvelle</span>}{o.contract_type && <span className="chip">{o.contract_type.split(",")[0]}</span>}</div></td>
                   <td className="max-w-[220px]">{o.institution}{o.lab && <div className="text-xs muted">{o.lab}</div>}</td>
                   <td>{o.city || <span className="nd">—</span>}{geoOf(o) && <div className="text-xs subtle">{geoOf(o)}</div>}</td>
                   <td><DeadlineChip o={o} /></td>

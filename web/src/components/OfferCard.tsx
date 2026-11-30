@@ -3,7 +3,7 @@ import { money, CATEGORY_LABEL } from "../lib/country";
 import { useStore } from "../lib/store";
 import { DeadlineChip, FavButton, Icon, ScoreBadge, StatusChip } from "./ui";
 
-/** Personne responsable à mettre en avant : directeur·rice de thèse / PI, sinon premier contact nommé. */
+/** Personne responsable à mettre en avant : PI / responsable d'équipe, sinon premier contact nommé. */
 export function mainContact(o: Offer) {
   const cs = o.contacts || [];
   return cs.find((c) => /directeur|PI|Responsable/i.test(c.role) && c.email) || cs.find((c) => c.email && c.name) || cs.find((c) => /directeur|PI|Responsable/i.test(c.role)) || cs.find((c) => c.email) || null;
@@ -26,8 +26,7 @@ export function OfferCard({ o }: { o: Offer }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-1.5 mb-1.5">
             {o.is_new && <span className="chip chip-new">Nouvelle offre</span>}
-            {o.category !== "ouverte" && o.category && <span className="chip chip-info">{CATEGORY_LABEL[o.category]}</span>}
-            {o.cifre && <span className="chip">CIFRE</span>}
+            {o.category === "a_verifier" ? <span className="chip chip-warn" title={(o.review_reasons || []).join(" ; ")}>{CATEGORY_LABEL[o.category]}</span> : o.category === "ouverte" ? <span className="chip chip-ok">Postdoc vérifié</span> : o.category && <span className="chip chip-info">{CATEGORY_LABEL[o.category]}</span>}
             <StatusChip o={o} />
           </div>
           <h3 className="font-semibold leading-snug line-clamp-3"><a href={href} className="no-underline text-inherit hover:underline">{showTitle}</a></h3>
@@ -46,7 +45,8 @@ export function OfferCard({ o }: { o: Offer }) {
       </dl>
       <div className="flex flex-wrap gap-1.5 items-center mt-auto pt-1">
         <DeadlineChip o={o} />
-        {o.funded && <span className="chip chip-ok">Financé</span>}
+        {o.contract_type && <span className="chip">{o.contract_type.split(",")[0]}</span>}
+        {o.duration && <span className="chip">{o.duration}</span>}
         {t.status && t.status !== "aucun" && <span className="chip chip-info">{t.status}</span>}
         <span className="ml-auto flex gap-1.5">
           <a className="btn btn-sm" href={href}>Fiche</a>

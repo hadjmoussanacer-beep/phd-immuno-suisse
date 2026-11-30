@@ -30,26 +30,26 @@ def compute(o: dict, today: dt.date | None = None) -> dict:
         det.append({"kind": "unfavorable", "text": "Lien avec l'immunologie indirect ou partiel"})
     crit.append({"key": "immuno", "label": "Correspondance avec l'immunologie", "points": p1, "max": 40, "details": det})
 
-    # 2. Financement & contrat (20)
+    # 2. Rémunération & contrat (20) — emploi postdoctoral rémunéré
     p2, det = 0, []
-    if o.get("funded") is True:
-        p2 += 10
-        det.append({"kind": "ok", "text": "Financement mentionné : " + (o.get("funding") or "oui")[:160]})
-    elif o.get("funded") is False:
-        det.append({"kind": "unfavorable", "text": "L'annonce indique un poste non financé / financement personnel"})
-    else:
-        det.append({"kind": "missing", "text": "Modalités de financement non précisées dans l'annonce"})
     if o.get("salary"):
-        p2 += 5
-        det.append({"kind": "ok", "text": "Rémunération chiffrée indiquée"})
+        p2 += 10
+        det.append({"kind": "ok", "text": "Salaire chiffré indiqué dans l'annonce"})
+    elif o.get("funded") is False:
+        det.append({"kind": "unfavorable", "text": "L'annonce évoque une absence de financement / bourse à obtenir"})
     else:
-        det.append({"kind": "missing", "text": "Rémunération non chiffrée dans l'annonce"})
-    if o.get("duration") or o.get("contract_type"):
+        det.append({"kind": "missing", "text": "Salaire non chiffré dans l'annonce (souvent selon la grille de l'établissement)"})
+    if o.get("contract_type"):
         p2 += 5
-        det.append({"kind": "ok", "text": "Durée / type de contrat indiqués"})
+        det.append({"kind": "ok", "text": "Type de contrat indiqué : " + str(o["contract_type"])[:80]})
     else:
-        det.append({"kind": "missing", "text": "Durée et type de contrat non précisés"})
-    crit.append({"key": "funding", "label": "Financement et conditions contractuelles", "points": p2, "max": 20, "details": det})
+        det.append({"kind": "missing", "text": "Type de contrat non précisé"})
+    if o.get("duration") or o.get("start_date"):
+        p2 += 5
+        det.append({"kind": "ok", "text": "Durée du contrat ou date de prise de poste indiquée"})
+    else:
+        det.append({"kind": "missing", "text": "Durée et date de prise de poste non précisées"})
+    crit.append({"key": "funding", "label": "Rémunération et conditions contractuelles", "points": p2, "max": 20, "details": det})
 
     # 3. Fraîcheur (15)
     det = []
@@ -98,7 +98,7 @@ def compute(o: dict, today: dt.date | None = None) -> dict:
     fields = {
         "lab": "laboratoire", "city": "ville", "description": "description", "missions": "missions",
         "requirements": "exigences", "languages": "langues", "deadline": "date limite", "start_date": "date de début",
-        "duration": "durée", "date_published": "date de publication",
+        "duration": "durée du contrat", "date_published": "date de publication",
     }
     have = [lab for k, lab in fields.items() if o.get(k)]
     miss = [lab for k, lab in fields.items() if not o.get(k)]

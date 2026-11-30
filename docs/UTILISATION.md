@@ -25,7 +25,7 @@ messagerie** ou **Copier le texte**. Rien n'est jamais envoyé automatiquement.
 - **Vérifiée** : page officielle consultée avec succès depuis moins de 48 h et toujours listée par la source.
 - **Statut incertain** : page encore en ligne mais retirée de la liste du portail, annonce ancienne, ou appel pas encore ouvert. Confirmez auprès du contact.
 - **Expirée** : date limite dépassée (archivée après 30 jours). **Fermée** : annonce retirée (404/410, poste pourvu).
-- **Programme doctoral** : appel de candidatures d'une école doctorale (et non poste dans un laboratoire précis).
+- **À vérifier** : emploi postdoctoral plausible mais dont un point reste à confirmer (rémunération, niveau, financement, lien de candidature, lien avec l'immunologie) ; la raison est indiquée sur la fiche.
 
 ## Notifications
 

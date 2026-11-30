@@ -21,8 +21,8 @@ function CountryCard({ cc, version }: { cc: CC; version: number }) {
           <h2 className="text-xl font-bold leading-tight">{c.long}</h2>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {[["Offres et appels actifs", n?.active], ["Nouvelles (7 j)", n?.new7], ["Laboratoires", n?.labs]].map(([l, v]) => (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        {[["Emplois vérifiés", n?.open], ["À vérifier", n?.to_verify], ["Nouvelles (7 j)", n?.new7], ["Laboratoires", n?.labs]].map(([l, v]) => (
           <div key={l as string} className="rounded-xl p-3" style={{ background: c.accentSoft }}>
             <div className="text-2xl font-bold tabular-nums" style={{ color: c.accent }}>{v ?? "…"}</div>
             <div className="text-[11px] font-semibold text-[#3b4a52] leading-tight mt-0.5">{l}</div>
@@ -77,8 +77,8 @@ export default function Home({ version }: { version: number }) {
   return (
     <div className="grid gap-5 max-w-5xl mx-auto">
       <div className="text-center pt-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Trouver un doctorat en immunologie</h1>
-        <p className="muted mt-1">Choisissez votre pays. Les informations suisses et françaises sont présentées séparément.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Trouver un emploi postdoctoral en immunologie</h1>
+        <p className="muted mt-1">Emplois de chercheur·e après le doctorat (postdoc, research scientist) en Suisse et en France. Choisissez votre pays : les deux espaces sont strictement séparés.</p>
         {last && (
           <a href={`#/${last}`} className="btn mt-3" style={{ borderColor: COUNTRY[last].accent, color: COUNTRY[last].accent }}>
             <Flag cc={last} /> Reprendre dans l'espace {COUNTRY[last].name}

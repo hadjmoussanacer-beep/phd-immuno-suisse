@@ -19,7 +19,7 @@ import Stats from "./pages/Stats";
 
 const MapPage = lazy(() => import("./pages/MapPage"));
 const SEEN_IDS = "phdimmuno.knownIds.v2";
-// anciens liens (version « PhD Immuno Suisse ») -> espace Suisse
+// anciens liens (première version, espace unique) -> espace Suisse
 const LEGACY = ["offres", "offre", "nouveautes", "carte", "laboratoires", "laboratoire", "candidatures", "sources"];
 
 export default function App() {
@@ -35,7 +35,7 @@ export default function App() {
   if (cc) rememberCountry(cc); // mémorisation immédiate du dernier espace consulté (idempotente)
   useEffect(() => { if (cc) rememberCountry(cc); }, [cc]);
   useEffect(() => { window.scrollTo(0, 0); }, [route.path]);
-  useEffect(() => { document.title = cc ? `${COUNTRY[cc].flag} ${COUNTRY[cc].long} – PhD Immuno Europe` : "PhD Immuno Europe – doctorats en immunologie"; }, [cc]);
+  useEffect(() => { document.title = cc ? `${COUNTRY[cc].flag} ${COUNTRY[cc].long} – Postdoc Immuno Europe` : "Postdoc Immuno Europe – emplois postdoctoraux en immunologie"; }, [cc]);
 
   // Rafraîchit les données toutes les 10 min (onglet visible) ; notification locale des nouvelles offres, par pays.
   useEffect(() => {

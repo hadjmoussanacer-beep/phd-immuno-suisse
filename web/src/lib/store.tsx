@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient, Session } from "@supabase/supabase-js";
-import { getConfig, type SiteConfig } from "./data";
+import { fetchJson, getConfig, type SiteConfig } from "./data";
 import type { Tracking } from "./types";
 
 /**
@@ -130,6 +130,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => push(), 800);
   }, [tracking, session, push]);
+
+  // Offres de doctorat supprimées lors du passage au périmètre « emplois postdoctoraux » : leurs suivis/favoris
+  // sont effacés (localement et dans le compte). Les autres données personnelles ne sont jamais touchées.
+  const [purged, setPurged] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    Promise.all(["ch", "fr"].map((cc) => fetchJson<string[]>(`data/${cc}/purged.json`).catch(() => [] as string[])))
+      .then((lists) => setPurged(new Set(lists.flat())));
+  }, []);
+  useEffect(() => {
+    if (!purged || purged.size === 0) return;
+    if (!Object.keys(tracking).some((id) => purged.has(id))) return;
+    setTracking((t) => {
+      const n = { ...t };
+      for (const id of Object.keys(n)) if (purged.has(id)) { delete n[id]; dirty.current.delete(id); }
+      return n;
+    });
+  }, [purged, tracking]);
+  const purgedRemote = useRef<string | null>(null);
+  useEffect(() => {
+    if (!purged || purged.size === 0 || !supabase || !session || purgedRemote.current === session.user.id) return;
+    purgedRemote.current = session.user.id;
+    supabase.from("user_tracking").delete().in("item_id", [...purged]).then(() => undefined);
+  }, [purged, supabase, session]);
 
   const update = useCallback((id: string, patch: Partial<Tracking>) => {
     setTracking((t) => {

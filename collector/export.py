@@ -13,12 +13,9 @@ from .sources import SOURCES, SOURCES_NOT_COLLECTED
 LIGHT_EXCLUDE = {"text_original", "text_fr", "relevance", "translation_hash"}
 
 CATEGORY_LABELS = {
-    "ouverte": "Offres ouvertes",
-    "a_confirmer": "Opportunités à confirmer",
-    "prochaine": "Prochaines ouvertures",
-    "programme": "Programmes doctoraux",
-    "financement": "Bourses et financements",
-    "archivee": "Archives",
+    "ouverte": "Emplois postdoctoraux vérifiés",
+    "a_verifier": "À vérifier",
+    "archivee": "Archives (expirées ou pourvues)",
 }
 
 
@@ -30,20 +27,11 @@ def _sources(cc):
 
 
 def category(o: dict, status: str, td: dt.date) -> str:
-    """Classement d'une opportunité ; une opportunité potentielle n'est jamais présentée comme une offre confirmée."""
+    """Classement d'un emploi : une offre ambiguë ou insuffisamment vérifiée n'est jamais présentée comme vérifiée."""
     if status in ("archived", "closed", "expired"):
         return "archivee"
-    if o.get("category") in CATEGORY_LABELS:
-        return o["category"]
-    opens = o.get("opens_on")
-    if opens and str(opens)[:10] > td.isoformat():
-        return "prochaine"
-    if o.get("kind") == "programme":
-        return "programme"
-    if o.get("kind") == "financement":
-        return "financement"
-    if status == "uncertain":
-        return "a_confirmer"
+    if status == "uncertain" or o.get("review_reasons") or o.get("job_level") != "postdoc":
+        return "a_verifier"
     return "ouverte"
 
 
@@ -157,10 +145,8 @@ def export_all(con, cc: str = "ch"):
             "open": cats["ouverte"],
             "verified": sum(1 for o in active if o["verification_status"] == "vérifiée"),
             "new7": sum(1 for o in active if o["is_new"]),
-            "programmes": cats["programme"],
-            "funding": cats["financement"],
-            "upcoming": cats["prochaine"],
-            "cifre": sum(1 for o in active if o.get("cifre")),
+            "to_verify": cats["a_verifier"],
+            "purged": con.execute("SELECT COUNT(*) c FROM purged").fetchone()["c"],
             "with_contacts": sum(1 for o in active if any(c.get("email") for c in o.get("contacts", []))),
             "contacts_verified_offers": contacts_verified,
             "contacts_verified_labs": lab_contacts,
@@ -174,3 +160,5 @@ def export_all(con, cc: str = "ch"):
     if meta["last_run"] and meta["last_run"].get("stats"):
         meta["last_run"]["stats"] = json.loads(meta["last_run"]["stats"])
     w("meta.json", meta)
+    # identifiants des offres de doctorat supprimées : le site efface les suivis correspondants
+    w("purged.json", [r["id"] for r in con.execute("SELECT id FROM purged")])
