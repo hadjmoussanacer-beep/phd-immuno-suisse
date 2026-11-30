@@ -64,6 +64,33 @@ def main():
         check("Clé secrète acceptée côté serveur (en-tête apikey)", s.status_code == 200, f"HTTP {s.status_code}")
     guard("Connexion / tables", t1)
 
+    # 1 bis. aucune offre de doctorat en production (base Supabase + fichiers publiés sur GitHub Pages)
+    def t1b():
+        import re
+        import unicodedata
+        rx = re.compile(r"(\bph\.?\s?d\.?\s*(student|candidate|position|studentship|project|program|fellowship)|"
+                        r"doctoral (student|candidate|researcher|position|program)|(?<![a-z-])doctorante?s?\b|"
+                        r"(?<!post)(?<!post-)doktorand|promotionsstelle|contrat doctoral|\bcifre\b|"
+                        r"(offre|sujet|proposition) de these|these de doctorat|early[- ]stage researcher)", re.I)
+
+        def phd(t):
+            t = "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn")
+            return bool(rx.search(t)) and not re.search(r"post[- ]?(doc|dok)", t, re.I)
+        r = requests.get(f"{URL}/rest/v1/offers?select=id,title,data", headers=P, timeout=60)
+        rows = r.json() if r.ok else []
+        bad = [x["title"] for x in rows if phd(x["title"]) or (x.get("data") or {}).get("job_level") not in ("postdoc", "scientifique", "à vérifier")]
+        check("Supabase : aucune offre de doctorat ni de niveau non autorisé", r.ok and not bad, bad[:3] or f"{len(rows)} offres contrôlées")
+        n, bad2 = 0, []
+        for cc in ("ch", "fr"):
+            for name in ("offers.json", "archive.json"):
+                d = requests.get(f"{SITE}data/{cc}/{name}", timeout=60)
+                for o in (d.json() if d.ok else []):
+                    n += 1
+                    if phd(o.get("title")) or o.get("category") not in ("ouverte", "scientifique", "a_verifier", "archivee") or o.get("country", cc) != cc:
+                        bad2.append(f"{cc}: {o.get('title')}")
+        check("GitHub Pages : aucune offre de doctorat, catégories et pays cohérents", n > 0 and not bad2, bad2[:3] or f"{n} offres contrôlées")
+    guard("Absence de doctorats en production", t1b)
+
     # 2. inscription / connexion + isolation RLS
     def t2():
         a, b = make_user(1), make_user(2)
