@@ -108,6 +108,16 @@ jobs:
           path: web/dist
 
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # incident GitHub temporaire (« Fetching artifact metadata failed ») : seconde tentative après une minute
+      - name: Attente avant nouvelle tentative de déploiement
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Keepalive (GitHub désactive les tâches planifiées après 60 jours sans activité)
