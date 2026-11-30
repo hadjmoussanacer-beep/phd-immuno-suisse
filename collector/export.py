@@ -8,12 +8,14 @@ import json
 import shutil
 
 from .common import COUNTRY_NAMES, WEB_DATA, now_iso, today, web_data
+from .classify import publishable
 from .sources import SOURCES, SOURCES_NOT_COLLECTED
 
 LIGHT_EXCLUDE = {"text_original", "text_fr", "relevance", "translation_hash"}
 
 CATEGORY_LABELS = {
     "ouverte": "Emplois postdoctoraux vérifiés",
+    "scientifique": "Emplois scientifiques pour docteurs (hors postdoc)",
     "a_verifier": "À vérifier",
     "archivee": "Archives (expirées ou pourvues)",
 }
@@ -30,9 +32,9 @@ def category(o: dict, status: str, td: dt.date) -> str:
     """Classement d'un emploi : une offre ambiguë ou insuffisamment vérifiée n'est jamais présentée comme vérifiée."""
     if status in ("archived", "closed", "expired"):
         return "archivee"
-    if status == "uncertain" or o.get("review_reasons") or o.get("job_level") != "postdoc":
+    if status == "uncertain" or o.get("review_reasons") or o.get("job_level") not in ("postdoc", "scientifique"):
         return "a_verifier"
-    return "ouverte"
+    return "ouverte" if o.get("job_level") == "postdoc" else "scientifique"
 
 
 def export_all(con, cc: str = "ch"):
@@ -67,8 +69,12 @@ def export_all(con, cc: str = "ch"):
         if d.exists():
             shutil.rmtree(d)
         d.mkdir(parents=True)
+    blocked = 0
     for r in rows:
         o = json.loads(r["data"])
+        if not publishable(o):  # garde-fou final : aucune offre de doctorat n'est jamais exportée
+            blocked += 1
+            continue
         lv = dt.datetime.fromisoformat(r["last_verified"])
         verified = r["status"] == "active" and (now - lv) < dt.timedelta(hours=48)
         o.setdefault("country", cc)
@@ -146,6 +152,8 @@ def export_all(con, cc: str = "ch"):
             "verified": sum(1 for o in active if o["verification_status"] == "vérifiée"),
             "new7": sum(1 for o in active if o["is_new"]),
             "to_verify": cats["a_verifier"],
+            "scientist": cats["scientifique"],
+            "blocked_by_guard": blocked,
             "purged": con.execute("SELECT COUNT(*) c FROM purged").fetchone()["c"],
             "with_contacts": sum(1 for o in active if any(c.get("email") for c in o.get("contacts", []))),
             "contacts_verified_offers": contacts_verified,

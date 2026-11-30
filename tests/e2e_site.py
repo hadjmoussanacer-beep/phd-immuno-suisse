@@ -90,6 +90,12 @@ def run(url: str, online: bool):
                     assert not re.search(r"phd (student|candidate|position)|(?<![a-z-])doctorant|(?<![a-z-])doctoral (student|candidate)|contrat doctoral", t), f"doctorat publié : {o['title']}"
                 other = "fr" if cc == "ch" else "ch"
                 assert page.locator(f"main a[href^='#/{other}/offre/']").count() == 0, "offre de l'autre pays affichée"
+                page.get_by_role("tab", name="Emplois scientifiques").click()
+                page.wait_for_timeout(300)
+                sci = [o for o in data[cc]["offers"] if o.get("category") == "scientifique"]
+                assert page.locator("main article").count() == len(sci), "onglet « Emplois scientifiques » incohérent"
+                for o in sci:
+                    assert o.get("job_level") == "scientifique" and not o.get("review_reasons"), f"emploi scientifique non vérifié : {o['title']}"
                 for k in ("À vérifier", "Archives"):
                     page.get_by_role("tab", name=k).click()
                 page.get_by_role("tab", name="Emplois vérifiés").click()

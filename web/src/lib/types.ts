@@ -79,8 +79,8 @@ export type Offer = {
   manual_note?: string | null;
   country: "ch" | "fr";
   currency: "CHF" | "EUR";
-  category: "ouverte" | "a_verifier" | "archivee";
-  job_level?: "postdoc" | "à vérifier";
+  category: "ouverte" | "scientifique" | "a_verifier" | "archivee";
+  job_level?: "postdoc" | "scientifique" | "à vérifier";
   level_reason?: string;
   review_reasons?: string[];
   apply_check?: { ok: boolean | null; code: number | null; checked_at: string; how: string };

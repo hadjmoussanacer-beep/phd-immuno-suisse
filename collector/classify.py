@@ -1,6 +1,9 @@
-"""Classification : emploi POSTDOCTORAL ou non, pertinence immunologie, domaines, localisation suisse.
+"""Classification : emploi POSTDOCTORAL, emploi SCIENTIFIQUE accessible aux docteurs, ou rejet ; pertinence immunologie,
+domaines, localisation suisse.
 
-Depuis le 2026-11-30, la plateforme recherche exclusivement des emplois rémunérés de niveau postdoctoral.
+Depuis le 2026-11-30, la plateforme recherche exclusivement des emplois rémunérés accessibles à une personne ayant déjà
+obtenu son doctorat : en priorité les postdocs, puis (catégorie distincte) les postes de Research Scientist, Research
+Fellow, Junior Scientist, chercheur·e, y compris en CDI, qui exigent le doctorat.
 Les offres de doctorat (PhD student, doctorant, contrat doctoral, thèse, CIFRE, programmes doctoraux), les stages,
 masters, formations et bourses qui ne sont pas un emploi sont rejetés. Attention : « PhD required » dans une offre
 d'emploi est un critère FAVORABLE (doctorat exigé) et n'entraîne jamais de rejet."""
@@ -14,24 +17,26 @@ from .extract import strip_accents
 
 # Intitulés recherchés (anglais, français, allemand, italien)
 POSTDOC_TITLE = re.compile(
-    r"(post[- ]?doc|post[- ]?doctoral|postdoctoral|post[- ]?doctorant|postdoctorant|post[- ]?doctorat|"
+    r"(post[- ]?doc|post[- ]?doctoral|postdoctoral|post[- ]?doctorant|postdoctorant|post[- ]?doctorat|post[- ]?doktorand|"
     r"chercheu(r|se)\s+(post[- ]?doc|contractuel)|chercheur\.?e?\s+contractuel|"
-    r"wissenschaftliche[rn]?\s+mitarbeiter(in)?\s*\(?(postdoc|mit doktorat|mit promotion)|"
+    r"wissenschaftliche\S{0,4}\s+mitarbeiter\S{0,5}\s*\(?(postdoc|mit doktorat|mit promotion)|"
     r"ricercat(ore|rice)\s+post[- ]?dottorat|assegnista di ricerca)",
     re.I,
 )
 # Intitulés pouvant correspondre à un profil postdoctoral si le doctorat est exigé dans l'annonce
 MAYBE_POSTDOC_TITLE = re.compile(
     r"(research scientist|\bscientist\b|research associate|research fellow|staff scientist|junior scientist|"
-    r"wissenschaftliche[rn]?\s+mitarbeiter|oberassistent|scientific collaborator|collaborat(eur|rice) scientifique|"
-    r"chercheu(r|se)\b|ricercat(ore|rice)\b|research (position|investigator)|early[- ]career (researcher|scientist))",
+    r"wissenschaftliche\S{0,4}\s+mitarbeiter|wissenschaftler|forscher(in)?\b|oberassistent|scientific collaborator|"
+    r"collaborat(eur|rice) scientifique|chercheu(r|se)\b|charge(\(?e\)?)? de recherche|ingenieu?r(\(?e\)?)? de recherche|"
+    r"ingenieur[- ]chercheur|ricercat(ore|rice)\b|research (position|investigator)|\bresearcher\b|"
+    r"early[- ]career (researcher|scientist))",
     re.I,
 )
 # Intitulés de doctorat et assimilés : jamais publiés
 PHD_STUDENT_TITLE = re.compile(
     r"(ph\.?\s?d\.?[- ]?(student|candidate|position|studentship|stelle|opportunit|positions|project|program|fellow(ship)?\b|scholarship|thesis)|"
     r"(?<![a-z-])doctoral (student|candidate|position|researcher|assistant|program|school|studies|fellow(ship)?)|"
-    r"doktorand|doktorat(s)?stelle|(?<![a-z-])doctorant|dottorand|dottorato|predoc|pre-doc|"
+    r"(?<!post)(?<!post-)doktorand|doktorat(s)?stelle|promotionsstelle|promotionsprojekt|dissertationsprojekt|graduate (student|program)|early[- ]stage researcher|\besr\s?\d|(?<![a-z-])doctorant|dottorand|dottorato|predoc|pre-doc|"
     r"offre de these|sujet de these|proposition de these|\bthese\b|\bthesis\b|contrat doctoral|\bcifre\b|"
     r"(?<![a-z-])doctorat\b|\bmd[- /]?ph\.?d\b|\bphd\b(?!.{0,25}(required|requis|holder|graduate|degree|or equivalent|obtained)))",
     re.I,
@@ -47,10 +52,10 @@ NOT_JOB_TITLE = re.compile(
 )
 # Niveaux hors postdoc (postes permanents de cadre, techniques, enseignants, cliniques)
 NOT_POSTDOC_LEVEL = re.compile(
-    r"(\bprofessor|professur|professeur|tenure|\blecturer\b|maitre de conferences|charge(e)? de recherche|"
+    r"(\bprofessor|professur|professeur|tenure|\blecturer\b|maitre de conferences|"
     r"directeur de recherche|group leader|team leader|chef d'equipe|head of|\bdirector\b|leiter|\bchef de\b|"
     r"principal (scientist|investigator)|senior (scientist|manager|director)|\bmanager\b|associate director|"
-    r"technician|technicien|laborant|\bengineer\b|ingenieur(?! de recherche)|study nurse|infirmi|"
+    r"technician|technicien|laborant|\bengineer\b|ingenieur(?!e? de recherche|[- ]chercheur)|study nurse|infirmi|"
     r"praticien|\binterne\b|\bresident\b|clinical research associate|\bcra\b|"
     r"bioinformatician|data manager|lab manager|animal caretaker|animalier|secretar|administrat)",
     re.I,
@@ -86,8 +91,19 @@ FUNDING_ONLY = re.compile(
 )
 # Formats « PhD/Postdoc » : publiés seulement dans « À vérifier »
 MIXED_PHD_POSTDOC = re.compile(
-    r"((ph\.?\s?d\.?|doctoral|doctorant|doktorand)[\w:·()\-]*\s*(student|candidate)?\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*post[- ]?doc"
-    r"|post[- ]?doc\w*\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*(ph\.?\s?d|doctoral|doctorant|doktorand))",
+    r"((ph\.?\s?d\.?|doctoral|doctorant|doktorand)[\w:·()/\-]*\s*(student|candidate)?\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*post[- ]?do[ck]"
+    r"|post[- ]?do[ck][\w/]*\s*(/|\bor\b|\bou\b|\boder\b|\band\b|\bet\b|&|,)\s*(ph\.?\s?d|doctoral|doctorant|doktorand))",
+    re.I,
+)
+# Annonce dont le recrutement consiste à PRÉPARER un doctorat (jamais publiée, quel que soit l'intitulé neutre)
+PHD_TO_OBTAIN = re.compile(
+    r"(opportunity to (pursue|obtain|do|complete|earn) (a |your )?(ph\.?\s?d|doctora)|"
+    r"(pursue|obtain|complete|earn|work towards?) (a |your )?(ph\.?\s?d|doctora\w*)( degree| thesis)?|"
+    r"(enrol(l)?(ed|ment)?|registered|admission) (in|to|into) (the|a|our) (ph\.?\s?d|doctoral)|"
+    r"as part of (your|a) (ph\.?\s?d|doctora)|(ph\.?\s?d|doctoral) (thesis|studies|training) (will|within|in the)|"
+    r"m(o|oe)glichkeit zur promotion|im rahmen (einer|ihrer|der) (promotion|dissertation)|promotionsstelle|"
+    r"preparer (une|sa|votre) these|preparation d'une these|inscription en (doctorat|these)|"
+    r"dans le cadre d'une these|financement de these|bourse de these)",
     re.I,
 )
 POSTDOC_TEXT = re.compile(
@@ -97,42 +113,64 @@ POSTDOC_TEXT = re.compile(
 )
 
 
-def postdoc_status(title: str, text: str = "") -> tuple[str, str]:
-    """Niveau du poste : ('postdoc' | 'a_verifier' | 'rejet', raison).
+LEVELS = ("postdoc", "scientifique", "a_verifier", "rejet")
+SENIOR_TITLE = re.compile(r"senior|principal|\blead\b|head|director|directeur|leiter|\bchef\b", re.I)
+EXPERIENCED = re.compile(r"experienced|\bsenior\b|\bii\b|\biii\b|erfahren|confirme", re.I)
+EXPERIENCED_TEXT = re.compile(
+    r"(\d+\+?\s*(-\s*\d+\s*)?years? of (post[- ]?doc|postdoctoral|industry|industrial|relevant|pharma)|"
+    r"postdoctoral experience (is )?(required|mandatory|essential)|"
+    r"(several|multiple|\d+\+?) years? (of )?(post[- ]?doctoral|industry|industrial) experience|"
+    r"(au moins|minimum) \d+ ans d'experience)",
+    re.I,
+)
+EARLY_CAREER = re.compile(
+    r"early[- ]career|junior|fixed[- ]term|\bcdd\b|befristet|temporary|(recent|newly) (graduated|completed)|"
+    r"jeune docteur|recently obtained", re.I)
 
-    - 'postdoc' : emploi postdoctoral rémunéré (ou poste de chercheur exigeant le doctorat, de profil postdoctoral) ;
+
+def postdoc_status(title: str, text: str = "") -> tuple[str, str]:
+    """Niveau du poste : ('postdoc' | 'scientifique' | 'a_verifier' | 'rejet', raison).
+
+    - 'postdoc' : emploi postdoctoral rémunéré (priorité absolue) ;
+    - 'scientifique' : emploi scientifique hors postdoc (Research Scientist, Research Fellow, Junior Scientist,
+      chercheur·e, chargé·e de recherche…, CDD ou CDI) qui EXIGE le doctorat et reste accessible en début de carrière ;
     - 'a_verifier' : offre plausible mais ambiguë (rémunération, niveau ou nature du poste à confirmer) ;
-    - 'rejet' : doctorat, stage, master, formation, bourse, poste permanent/technique/clinique, etc."""
+    - 'rejet' : doctorat à préparer, stage, master, formation, bourse, poste senior/technique/clinique, etc."""
     t = strip_accents(title or "")
     b = strip_accents(text or "")
     head = b[:6000]
     if NOT_JOB_TITLE.search(t):
-        return "rejet", "stage, master, formation, prix ou bourse : pas un emploi postdoctoral"
+        return "rejet", "stage, master, formation, prix ou bourse : pas un emploi"
     if MIXED_PHD_POSTDOC.search(t):
         return "a_verifier", "intitulé mixte doctorat / postdoc : niveau à confirmer"
     is_pd = bool(POSTDOC_TITLE.search(t))
     if not is_pd and PHD_STUDENT_TITLE.search(t):
         return "rejet", "offre de doctorat (PhD student / doctorant / thèse) : hors périmètre"
     if not is_pd and NOT_POSTDOC_LEVEL.search(t):
-        return "rejet", "poste permanent, technique, clinique ou d'encadrement : pas un niveau postdoctoral"
+        return "rejet", "poste d'encadrement, technique ou clinique : non accessible comme premier emploi de docteur"
     if not is_pd:
         if MAYBE_POSTDOC_TITLE.search(t):
+            if PHD_TO_OBTAIN.search(head):
+                return "rejet", "poste consistant à préparer un doctorat : hors périmètre"
             if not PHD_REQUIRED.search(head):
-                return "rejet", "doctorat non exigé : pas un profil postdoctoral"
-            if re.search(r"senior|principal|\blead\b|head|director", t, re.I):
-                return "rejet", "poste senior : pas un niveau postdoctoral"
-            experienced = re.search(r"experienced|\bsenior\b|\bii\b|\biii\b", t, re.I) or re.search(
-                r"(\d+\+?\s*years? of (post[- ]?doc|postdoctoral|industry|industrial)|postdoctoral experience (is )?(required|mandatory|essential)|"
-                r"(several|multiple|\d+\+?) years? (of )?(post[- ]?doctoral|industry) experience)", head, re.I)
-            if PHD_REQUIRED_STRONG.search(head) and not experienced and (POSTDOC_TEXT.search(head) or re.search(
-                    r"early[- ]career|junior|fixed[- ]term|\bcdd\b|befristet|temporary|(recent|newly) (graduated|completed)", head, re.I)):
-                return "postdoc", "poste de chercheur exigeant le doctorat (profil postdoctoral, durée déterminée ou début de carrière)"
-            if experienced:
-                return "a_verifier", "poste de chercheur exigeant une expérience postdoctorale/industrielle : niveau possiblement supérieur au postdoc"
-            return "a_verifier", "poste de chercheur : doctorat mentionné, niveau postdoctoral à confirmer"
-        if POSTDOC_TEXT.search(head[:1500]):
+                return "rejet", "doctorat non exigé : pas un poste réservé aux docteurs"
+            if SENIOR_TITLE.search(t):
+                return "rejet", "poste senior ou d'encadrement : pas un poste de début de carrière"
+            experienced = EXPERIENCED.search(t) or EXPERIENCED_TEXT.search(head)
+            strong = PHD_REQUIRED_STRONG.search(head)
+            if strong and not experienced and POSTDOC_TEXT.search(head):
+                return "postdoc", "poste de chercheur exigeant le doctorat, décrit comme un postdoc"
+            if strong and not experienced and EARLY_CAREER.search(head) and re.search(
+                    r"post[- ]?doc|postdoctoral", head, re.I):
+                return "postdoc", "poste de chercheur exigeant le doctorat (profil postdoctoral, durée déterminée)"
+            if strong and not experienced:
+                return "scientifique", "emploi scientifique exigeant le doctorat (hors postdoc)"
+            if strong and experienced:
+                return "a_verifier", "doctorat exigé, mais plusieurs années d'expérience demandées : accessibilité après le doctorat à confirmer"
+            return "a_verifier", "poste de chercheur : doctorat mentionné sans être clairement exigé"
+        if POSTDOC_TEXT.search(head[:1500]) and not PHD_TO_OBTAIN.search(head):
             return "a_verifier", "intitulé neutre, annonce décrivant un postdoc"
-        return "rejet", "pas un emploi postdoctoral"
+        return "rejet", "pas un emploi postdoctoral ni scientifique"
     # intitulé postdoctoral : contrôle de la nature du poste (emploi rémunéré ?)
     if re.search(r"fellowship", t, re.I) and FUNDING_ONLY.search(head):
         return "rejet", "appel à candidatures pour une bourse à obtenir : pas un emploi rémunéré"
@@ -141,6 +179,19 @@ def postdoc_status(title: str, text: str = "") -> tuple[str, str]:
     if b and not PAID_SIGNAL.search(b):
         return "a_verifier", "rémunération / contrat non mentionnés dans l'annonce"
     return "postdoc", "intitulé postdoctoral"
+
+
+def publishable(o: dict) -> bool:
+    """Garde-fou final (export, Supabase, tests) : une offre de DOCTORAT n'est jamais publiée, quelle que soit sa
+    provenance (collecte, saisie manuelle, ancienne base)."""
+    title = o.get("title") or ""
+    if is_phd_offer(title) or is_phd_offer(o.get("title_fr") or ""):
+        return False
+    if o.get("kind") in ("programme", "financement", "these", "thèse"):
+        return False
+    if o.get("job_level") not in ("postdoc", "scientifique", "à vérifier"):
+        return False
+    return True
 
 
 # Détection des anciennes offres de DOCTORAT (purge de la base)

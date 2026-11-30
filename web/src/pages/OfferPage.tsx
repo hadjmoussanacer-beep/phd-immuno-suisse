@@ -34,7 +34,7 @@ export default function OfferPage({ cc, id, version }: { cc: CC; id: string; ver
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap gap-1.5 mb-2">
               {o.is_new && <span className="chip chip-new">Nouvelle offre</span>}
-              {o.category === "a_verifier" ? <span className="chip chip-warn">À vérifier</span> : o.category === "ouverte" && <span className="chip chip-ok">Emploi postdoctoral vérifié</span>}
+              {o.category === "a_verifier" ? <span className="chip chip-warn">À vérifier</span> : o.category === "ouverte" ? <span className="chip chip-ok">Emploi postdoctoral vérifié</span> : o.category === "scientifique" && <span className="chip chip-ok">Emploi scientifique vérifié (doctorat exigé)</span>}
               <StatusChip o={o} />
               <DeadlineChip o={o} />
             </div>
@@ -77,7 +77,7 @@ export default function OfferPage({ cc, id, version }: { cc: CC; id: string; ver
               {cc === "fr" && fact("Unité de recherche (UMR…)", o.unit_code)}
               {fact("Pays", cc === "fr" ? "France" : "Suisse")}
               {fact("Domaine scientifique", o.domains, o.domains.join(" · "))}
-              {fact("Niveau du poste", o.job_level, <>{o.job_level === "postdoc" ? "Postdoctoral (doctorat exigé)" : "À vérifier"}{o.level_reason && <div className="text-xs subtle mt-0.5">{o.level_reason}</div>}</>)}
+              {fact("Niveau du poste", o.job_level, <>{o.job_level === "postdoc" ? "Postdoctoral (doctorat exigé)" : o.job_level === "scientifique" ? "Emploi scientifique hors postdoc (doctorat exigé)" : "À vérifier"}{o.level_reason && <div className="text-xs subtle mt-0.5">{o.level_reason}</div>}</>)}
               {fact("Type de contrat", o.contract_type)}
               {fact("Durée du contrat", o.duration)}
               {fact("Rémunération brute", sal, sal && <>

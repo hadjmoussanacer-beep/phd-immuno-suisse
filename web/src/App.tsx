@@ -50,7 +50,7 @@ export default function App() {
           const offers = await fetchJson<Offer[]>(`data/${c}/offers.json`, true);
           const key = `${SEEN_IDS}.${c}`;
           const known = new Set<string>(JSON.parse(localStorage.getItem(key) || "[]"));
-          const fresh = offers.filter((o) => !known.has(o.id) && o.category === "ouverte");
+          const fresh = offers.filter((o) => !known.has(o.id) && (o.category === "ouverte" || o.category === "scientifique"));
           if (known.size && fresh.length)
             localNotify(`${COUNTRY[c].flag} ${fresh.length === 1 ? `Nouvelle offre : ${fresh[0].title}` : `${fresh.length} nouvelles offres (${COUNTRY[c].name})`}`,
               fresh.map((o) => o.institution).slice(0, 3).join(" · "), fresh.length === 1 ? `#/${c}/offre/${fresh[0].id}` : `#/${c}/nouveautes`);

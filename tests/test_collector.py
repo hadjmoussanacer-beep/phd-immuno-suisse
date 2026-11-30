@@ -38,7 +38,7 @@ def test_phd_and_non_jobs_rejected():
 
 def test_phd_required_is_favourable():
     # « PhD required » dans une offre d'emploi est un critère favorable, jamais un motif de rejet
-    assert postdoc_status("Research Scientist, Immunology (PhD required)", JOB)[0] == "postdoc"
+    assert postdoc_status("Research Scientist, Immunology (PhD required)", JOB)[0] == "scientifique"
     assert postdoc_status("Research Scientist Immunology", "Fixed-term position. PhD in immunology required. Postdoctoral experience is a plus.")[0] == "postdoc"
     assert postdoc_status("Scientist Immunology", "Bachelor or Master degree in biology. Permanent position.")[0] == "rejet"
 
@@ -48,7 +48,7 @@ def test_ambiguous_to_verify():
     assert postdoc_status("Wissenschaftliche:r Mitarbeiter:in (Doktorand:in oder Postdoc) Immunologie", JOB)[0] == "a_verifier"
     assert postdoc_status("Postdoc in immunology", "The lab studies T cells. Contact the PI.")[0] == "a_verifier"
     assert postdoc_status("Postdoc in immunology", "Candidates must apply for their own funding (MSCA). " + JOB)[0] == "a_verifier"
-    assert postdoc_status("Research Scientist Immunology", "PhD in immunology. The team studies T cells.")[0] == "a_verifier"
+    assert postdoc_status("Research Scientist Immunology", "PhD in immunology and 5 years of industry experience. " + JOB)[0] == "a_verifier"
 
 
 # ---------- pertinence immunologie
@@ -185,3 +185,5 @@ def test_purge_and_categories(tmp_path):
     assert category({"job_level": "à vérifier", "review_reasons": ["x"]}, "uncertain", td) == "a_verifier"
     assert category({"job_level": "postdoc", "review_reasons": ["lien"]}, "active", td) == "a_verifier"
     assert category({"job_level": "postdoc"}, "expired", td) == "archivee"
+    assert category({"job_level": "scientifique", "review_reasons": []}, "active", td) == "scientifique"
+    assert category({"job_level": "scientifique", "review_reasons": ["x"]}, "uncertain", td) == "a_verifier"

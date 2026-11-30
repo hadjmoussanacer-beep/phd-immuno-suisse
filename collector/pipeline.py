@@ -6,6 +6,7 @@ import datetime as dt
 import difflib
 import html as html_lib
 import json
+import os
 import logging
 import re
 import sqlite3
@@ -14,14 +15,17 @@ import traceback
 from pathlib import Path
 
 from . import score as scoring
-from .classify import NON_SWISS, immuno_relevance, is_phd_offer, locate, normalize_institution, postdoc_status
+from .classify import NON_SWISS, immuno_relevance, is_phd_offer, locate, normalize_institution, postdoc_status, publishable
+
+# niveau du poste enregistré sur l'offre selon le verdict du classifieur
+LEVEL_OF = {"postdoc": "postdoc", "scientifique": "scientifique"}
 from .common import ROOT, Http, clean_ws, db_path, now_iso, sha, today
 from .geo_fr import NON_FR, locate_fr, normalize_institution_fr
 from .extract import extract_fr_fields
 from .extract import (detect_lang, extract_contacts, extract_contract, extract_deadline, extract_degree,
                       extract_duration, extract_experience, extract_funding, extract_languages, extract_salary,
                       extract_start, html_to_text, jsonld_jobposting, soup_of, split_sections, strip_accents)
-from .sources import ADAPTERS, SOURCES, SourceBlocked, pdf_text, workday_detail
+from .sources import ADAPTERS, SOURCES, SourceBlocked, pdf_text, phenom_detail, workday_detail
 
 log = logging.getLogger(__name__)
 # pays en cours de traitement (une collecte = un pays, base et fichiers séparés)
@@ -179,6 +183,8 @@ def fetch_detail(http: Http, item: dict, src: dict) -> dict:
         return item
     if item.get("api_detail"):
         return workday_detail(http, item)
+    if item.get("phenom"):
+        return phenom_detail(http, item)
     if item.get("is_pdf"):
         item["text"] = pdf_text(http, item["url"])
         item["html"] = None
@@ -672,6 +678,8 @@ def recheck_existing(con, store: "Store") -> int:
         reason = None
         if is_phd_offer(d.get("title", "")) or d.get("kind") in ("programme", "financement"):
             reason = "Offre de doctorat, programme doctoral ou financement détecté"
+        elif d.get("job_level") and not publishable(dict(d, job_level=LEVEL_OF.get(verdict, "à vérifier"))):
+            reason = "Garde-fou : offre non publiable (doctorat)"
         elif verdict == "rejet":
             reason = f"Hors périmètre après re-vérification : {why}"
         elif rv == "reject" and d.get("primary_source") != "manuel":
@@ -689,16 +697,17 @@ def recheck_existing(con, store: "Store") -> int:
             store.url_map = {u: o for u, o in store.url_map.items() if o != oid}
             removed += 1
             continue
-        reasons = list(d.get("review_reasons") or [])
-        if verdict == "a_verifier" and d.get("job_level") == "postdoc":
-            d["job_level"] = "à vérifier"
-            d["level_reason"] = why
+        before = list(d.get("review_reasons") or [])
+        # le motif « niveau » précédent est remplacé par le verdict actuel (postdoc / emploi scientifique / à vérifier)
+        reasons = [r for r in before if r != d.get("level_reason")]
+        level = LEVEL_OF.get(verdict, "à vérifier")
+        if verdict == "a_verifier":
             reasons = [why] + [r for r in reasons if r != why]
         if rv and rv != "reject" and not any(r.startswith("lien avec l'immunologie") for r in reasons):
             reasons.append(rv)
-        if reasons != list(d.get("review_reasons") or []):
-            d["review_reasons"] = reasons
-            store.set_status(oid, "uncertain", "À vérifier : " + " ; ".join(reasons))
+        if level != d.get("job_level") or why != d.get("level_reason") or reasons != before:
+            d["job_level"], d["level_reason"] = level, why
+            apply_review(store, oid, reasons, {})
             store._save(oid)
     con.commit()
     if removed:
@@ -780,7 +789,7 @@ def process_item(http, con, store: Store, item, src, run_id, stats, ts) -> str |
             # les agrégateurs internationaux (jobs.ac.uk, Nature) mêlent d'autres pays : la Suisse doit être confirmée
             reject(con, item, "localisation en Suisse non confirmée", src["id"])
             return None
-    o["job_level"] = "postdoc" if verdict == "postdoc" else "à vérifier"
+    o["job_level"] = LEVEL_OF.get(verdict, "à vérifier")
     o["level_reason"] = why
     oid, is_new = store.upsert(o, src["id"], ts)
     store.add_source(oid, src["id"], url, ts)
@@ -900,7 +909,7 @@ def process_manual(http, con, store, run_id, ts, seen, stats):
         review = [why] if verdict == "a_verifier" else []
         review += [r for r in (m.get("review") or [])]
         review += verification_issues(http, o)
-        o["job_level"] = "postdoc" if verdict == "postdoc" else "à vérifier"
+        o["job_level"] = LEVEL_OF.get(verdict, "à vérifier")
         o["level_reason"] = why
         o["title"] = title
         o["kind"] = "offre"
@@ -1008,8 +1017,14 @@ def run(trigger: str = "manuel", only: list[str] | None = None, do_translate: bo
     seen: set[str] = set()
     healthy: set[str] = {"manuel"}  # sources ayant réellement renvoyé des annonces lors de ce passage
     totals = {"sources_ok": 0, "sources_ko": 0, "items": 0, "candidates": 0, "new": 0, "purged": purged, "rechecked_removed": totals_recheck}
+    in_ci = bool(os.environ.get("GITHUB_ACTIONS"))
     for src in sources_for(country):
         if only and src["id"] not in only:
+            continue
+        if in_ci and src.get("pc_only"):
+            # API Workday : HTTP 429 systématique depuis les serveurs GitHub -> collectée par l'ordinateur (tâche
+            # horaire) ; on ne la sollicite pas inutilement et ses offres ne sont pas considérées comme disparues
+            log.info("Source %-10s : collectée depuis l'ordinateur (refusée aux serveurs GitHub)", src["id"])
             continue
         t0 = time.time()
         stats = {"candidates": 0, "new": 0}

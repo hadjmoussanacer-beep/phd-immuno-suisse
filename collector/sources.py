@@ -166,6 +166,67 @@ def workday_detail(http: Http, item: dict) -> dict:
     return item
 
 
+PHENOM_DDO = re.compile(r"phApp\.ddo\s*=\s*(\{.*?\});\s*phApp", re.S)
+
+
+def _phenom_ddo(text: str) -> dict:
+    m = PHENOM_DDO.search(text)
+    return json.loads(m.group(1)) if m else {}
+
+
+def phenom(http: Http, src: dict) -> list[dict]:
+    """Sites carrière Phenom (careers.roche.com…) : pages de recherche publiques, données intégrées au HTML (phApp.ddo).
+    Alternative autorisée (robots.txt) à l'API Workday, qui refuse les serveurs de GitHub (HTTP 429)."""
+    items, seen = [], set()
+    for q in src["queries"]:
+        for start in range(0, src.get("max", 50), 10):
+            u = f"{src['base']}/search-results?keywords={quote_plus(q)}&from={start}&s=1"
+            r = http.get(u)
+            _check(r, u)
+            data = (_phenom_ddo(r.text).get("eagerLoadRefineSearch") or {})
+            jobs = (data.get("data") or {}).get("jobs") or []
+            for j in jobs:
+                jid = j.get("jobId")
+                if not jid or jid in seen:
+                    continue
+                seen.add(jid)
+                if src.get("country_filter") and j.get("country") != src["country_filter"]:
+                    continue
+                title = clean_ws(j.get("title", ""))
+                if not listing_candidate(title):
+                    continue
+                items.append({"title": title, "url": f"{src['base']}/job/{jid}", "phenom": True,
+                              "city": j.get("location") or j.get("city"), "country": j.get("country"),
+                              "date_published": (j.get("postedDate") or "")[:10] or None,
+                              "apply_url": j.get("applyUrl"), "listing_text": title})
+            if start + 10 >= (data.get("totalHits") or 0) or not jobs:
+                break
+    return items
+
+
+def phenom_detail(http: Http, item: dict) -> dict:
+    r = http.get(item["url"])
+    if r.status_code in (404, 410):
+        raise LookupError(f"HTTP {r.status_code}")
+    _check(r, item["url"])
+    job = ((_phenom_ddo(r.text).get("jobDetail") or {}).get("data") or {}).get("job") or {}
+    if not job:
+        raise LookupError("annonce absente de la page (offre retirée ?)")
+    html = job.get("description") or ""
+    item.update({
+        "html": f"<div>{html}</div>",
+        "text": html_to_text(f"<div>{html}</div>", prefer_main=False),
+        "clean_title": clean_ws(job.get("title") or item["title"]),
+        "city": job.get("location") or job.get("address") or item.get("city"),
+        "country": job.get("country") or item.get("country"),
+        "date_published": (job.get("postedDate") or "")[:10] or item.get("date_published"),
+        "publication_end": (job.get("postingEndDate") or "")[:10] or None,
+        "apply_url": job.get("applyUrl") or item.get("apply_url"),
+        "detail_fetched": True,
+    })
+    return item
+
+
 def pdf_links(http: Http, src: dict) -> list[dict]:
     """Page listant des annonces sous forme de PDF (ex. IRB Bellinzona)."""
     r = http.get(src["url"])
@@ -235,17 +296,23 @@ def page_sections(http: Http, src: dict) -> list[dict]:
     return out
 
 
-ADAPTERS = {"page_sections": page_sections, "html_list": html_list, "prospective": prospective, "workday": workday, "pdf_links": pdf_links}
+ADAPTERS = {"page_sections": page_sections, "html_list": html_list, "prospective": prospective, "workday": workday,
+            "pdf_links": pdf_links, "phenom": phenom}
 
 # ---------------------------------------------------------------- registre
 
 # jobs.ch / jobup.ch : la recherche à plusieurs mots renvoie souvent 0 résultat -> termes simples, l'immunologie
 # est ensuite vérifiée sur la page de l'annonce (score de pertinence)
-JOBS_CH_TERMS = ["postdoc", "postdoctoral", "post-doc", "immunology", "immunologie"]
+JOBS_CH_TERMS = ["postdoc", "postdoctoral", "post-doc", "postdoktorand", "immunology", "immunologie",
+                 "immunologe", "research scientist", "scientist immunology", "wissenschaftler immunologie"]
 MYSCIENCE_TERMS = ["postdoc immunology", "postdoctoral immunology", "postdoc immune", "postdoc T cell",
                    "postdoc cancer immunology", "postdoc infection", "postdoc inflammation", "postdoc vaccine",
-                   "postdoc antibody", "postdoc autoimmune"]
-JOBSACUK_TERMS = ["postdoctoral immunology", "postdoc immunology", "immunology", "immunotherapy", "inflammation"]
+                   "postdoc antibody", "postdoc autoimmune", "Postdoktorand Immunologie", "Postdoc Immunologie",
+                   "research scientist immunology", "scientist immunology", "research fellow immunology",
+                   "junior scientist immunology", "Wissenschaftler Immunologie", "chercheur immunologie",
+                   "scientist immuno-oncology", "scientist vaccine"]
+JOBSACUK_TERMS = ["postdoctoral immunology", "postdoc immunology", "immunology", "immunotherapy", "inflammation",
+                  "research scientist immunology", "research fellow immunology"]
 
 SOURCES: list[dict] = [
     # ---- Universités / hôpitaux (ATS prospective.ch, API JSON publique)
@@ -263,6 +330,9 @@ SOURCES: list[dict] = [
      "page_fmt": "{url}&startrow={row}", "page_size": 25, "home": "https://careers.epfl.ch/", "institution": "EPFL"},
     {"id": "epfl_sci", "name": "EPFL – Careers (recherche « scientist »)", "type": "html_list",
      "url": "https://careers.epfl.ch/search/?q=scientist&locale=en_US", "link": r"^/job/", "pages": 2,
+     "page_fmt": "{url}&startrow={row}", "page_size": 25, "home": "https://careers.epfl.ch/", "institution": "EPFL"},
+    {"id": "epfl_imm", "name": "EPFL – Careers (recherche « immunology »)", "type": "html_list",
+     "url": "https://careers.epfl.ch/search/?q=immunology&locale=en_US", "link": r"^/job/", "pages": 2,
      "page_fmt": "{url}&startrow={row}", "page_size": 25, "home": "https://careers.epfl.ch/", "institution": "EPFL"},
     {"id": "unibas", "name": "Université de Bâle – Stellenmarkt (inclut Swiss TPH, DBM, Biozentrum)", "type": "html_list",
      "url": "https://jobs.unibas.ch/?lang=en", "link": r"/offene-stellen/", "post": {"offset": "0", "limit": "300", "lang": "en"}, "home": "https://jobs.unibas.ch/",
@@ -282,26 +352,32 @@ SOURCES: list[dict] = [
      "urls": [f"https://www.jobs.ch/en/vacancies/?term={quote_plus(t)}" for t in JOBS_CH_TERMS],
      "link": r"/vacancies/detail/", "title_sel": None, "home": "https://www.jobs.ch/"},
     {"id": "jobup", "name": "jobup.ch (Suisse romande)", "type": "html_list",
-     "urls": [f"https://www.jobup.ch/fr/emplois/?term={quote_plus(t)}" for t in ["postdoc", "postdoctoral", "post-doctorant", "immunologie", "immunology"]],
+     "urls": [f"https://www.jobup.ch/fr/emplois/?term={quote_plus(t)}" for t in ["postdoc", "postdoctoral", "post-doctorant", "immunologie",
+                                                                                     "immunology", "chercheur", "scientist"]],
      "link": r"/emplois/detail/", "home": "https://www.jobup.ch/"},
     {"id": "nature", "name": "Nature Careers – Suisse", "type": "html_list",
      "urls": ["https://www.nature.com/naturecareers/jobs/switzerland/immunology",
-              "https://www.nature.com/naturecareers/jobs/switzerland/postdoc"],
+              "https://www.nature.com/naturecareers/jobs/switzerland/postdoc",
+              "https://www.nature.com/naturecareers/jobs/switzerland/scientist"],
      "link": r"/naturecareers/job/\d+", "prefilter": False, "home": "https://www.nature.com/naturecareers/jobs/switzerland/"},
     {"id": "jobsacuk", "name": "jobs.ac.uk – Suisse", "type": "html_list",
      "urls": [f"https://www.jobs.ac.uk/search/?keywords={quote_plus(t)}&location=Switzerland" for t in JOBSACUK_TERMS],
      "link": r"^/job/[A-Z]{3}\d+", "home": "https://www.jobs.ac.uk/search/?keywords=postdoctoral+immunology&location=Switzerland",
      "country_check": "Switzerland"},
     # ---- Industrie (API Workday publique)
-    {"id": "roche", "name": "Roche – Careers (Workday)", "type": "workday", "tenant": "roche", "wd": "wd3", "site": "roche-ext",
-     "queries": ["Postdoctoral", "Postdoc", "Roche Postdoctoral Fellowship"], "home": "https://careers.roche.com/",
-     "institution": "Roche", "country_filter": "Switzerland"},
-    {"id": "novartis", "name": "Novartis – Careers (Workday)", "type": "workday", "tenant": "novartis", "wd": "wd3",
-     "site": "Novartis_Careers", "queries": ["Postdoctoral", "Postdoc"], "home": "https://www.novartis.com/careers",
-     "institution": "Novartis", "country_filter": "Switzerland"},
-    {"id": "csl", "name": "CSL Behring – Careers (Workday)", "type": "workday", "tenant": "csl", "wd": "wd1", "site": "CSL_External",
-     "queries": ["Postdoctoral", "Postdoc"], "home": "https://www.cslbehring.com/careers", "institution": "CSL Behring",
-     "country_filter": "Switzerland"},
+    # Roche et Novartis : sites carrière officiels (pages publiques autorisées), accessibles depuis GitHub Actions,
+    # contrairement à l'API Workday (HTTP 429 depuis les serveurs GitHub) -> collecte sans dépendre de l'ordinateur
+    {"id": "roche", "name": "Roche – careers.roche.com", "type": "phenom", "base": "https://careers.roche.com/global/en",
+     "queries": ["postdoctoral", "postdoc", "post doctorate", "scientist immunology", "research scientist", "scientist"],
+     "max": 60, "home": "https://careers.roche.com/", "institution": "Roche", "country_filter": "Switzerland"},
+    {"id": "novartis", "name": "Novartis – novartis.com/careers", "type": "html_list",
+     "urls": [f"https://www.novartis.com/careers/career-search?search_api_fulltext={quote_plus(t)}&country%5B0%5D=LOC_CH"
+              for t in ["postdoc", "postdoctoral", "scientist immunology", "research scientist", "immunology", "scientist"]],
+     "link": r"/careers/career-search/job/details/req-", "home": "https://www.novartis.com/careers/career-search",
+     "institution": "Novartis"},
+    {"id": "csl", "name": "CSL Behring – Careers (Workday ; collecte depuis l'ordinateur)", "type": "workday", "tenant": "csl",
+     "wd": "wd1", "site": "CSL_External", "queries": ["Postdoctoral", "Postdoc", "Scientist"], "home": "https://www.cslbehring.com/careers",
+     "institution": "CSL Behring", "country_filter": "Switzerland", "pc_only": True},
 ]
 
 # Sources consultées mais non collectables automatiquement (documentées dans le rapport et l'interface)
@@ -340,6 +416,9 @@ SOURCES_NOT_COLLECTED: list[dict] = [
     {"id": "swisstph", "name": "Swiss TPH – jobs (Umantis)", "home": "https://jobs.swisstph.ch/",
      "reason": "Portail Umantis dynamique ; les postes Swiss TPH sont aussi publiés sur jobs.unibas.ch (surveillé).",
      "advice": "—"},
+    {"id": "fmi", "name": "Friedrich Miescher Institute (FMI), Bâle", "home": "https://www.fmi.ch/education-careers/positions/",
+     "reason": "Postes chargés dynamiquement (JavaScript), absents du HTML ; aucune API publique.",
+     "advice": "Consulter manuellement ; les postes FMI sont aussi relayés par myScience et Nature Careers (surveillés)."},
     {"id": "merck", "name": "Merck – carrières", "home": "https://careers.merckgroup.com/",
      "reason": "Plateforme Phenom dynamique sans API publique.", "advice": "Consulter manuellement (postdocs industriels rares en Suisse)."},
     {"id": "lonza", "name": "Lonza – carrières", "home": "https://www.lonza.com/careers",

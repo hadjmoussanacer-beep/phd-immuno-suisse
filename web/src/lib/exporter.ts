@@ -9,7 +9,7 @@ function offerRows(offers: Offer[], tracking: Record<string, Tracking>): Row[] {
     const c = o.contacts.filter((x) => x.email || x.name);
     return {
       "Intitulé": o.title,
-      "Niveau": o.job_level === "postdoc" ? "Postdoctoral" : "À vérifier",
+      "Niveau": o.job_level === "postdoc" ? "Postdoctoral" : o.job_level === "scientifique" ? "Emploi scientifique (doctorat exigé)" : "À vérifier",
       "Établissement": o.institution,
       "Laboratoire": o.lab || ND,
       "Pays": o.country === "fr" ? "France" : "Suisse",

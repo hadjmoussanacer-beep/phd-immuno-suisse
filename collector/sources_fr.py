@@ -8,11 +8,14 @@ from urllib.parse import quote_plus
 CSP_TERMS = ["post-doctorant immunologie", "postdoctorant immunologie", "post-doctorat immunologie", "postdoc immunologie",
              "chercheur contractuel immunologie", "post-doctorant immunothérapie", "post-doctorant inflammation",
              "post-doctorant infectiologie", "post-doctorant lymphocytes", "post-doctorant cancer immunité",
-             "postdoctoral researcher immunology", "chercheur postdoctoral immunologie"]
+             "postdoctoral researcher immunology", "chercheur postdoctoral immunologie", "chercheur immunologie",
+             "ingénieur de recherche immunologie", "chercheur contractuel immunothérapie", "research scientist immunology"]
 FT_TERMS = ["post-doctorant immunologie", "postdoctorant immunologie", "chercheur contractuel immunologie",
-            "post-doctorant immunothérapie", "post-doctorant infectiologie"]
-INSERM_TERMS = ["post-doctorant", "postdoctorant", "postdoc", "chercheur contractuel"]
-JOBSACUK_TERMS = ["postdoctoral immunology", "postdoc immunology", "immunology", "immunotherapy", "inflammation"]
+            "post-doctorant immunothérapie", "post-doctorant infectiologie", "chercheur immunologie",
+            "research scientist immunologie", "scientifique immunologie", "ingénieur de recherche immunologie"]
+INSERM_TERMS = ["post-doctorant", "postdoctorant", "postdoc", "chercheur contractuel", "chercheur", "immunologie"]
+JOBSACUK_TERMS = ["postdoctoral immunology", "postdoc immunology", "immunology", "immunotherapy", "inflammation",
+                  "research scientist immunology", "research fellow immunology"]
 CNRS_BASSINS = ["Alsace", "Aquitaine", "Alpes", "Bretagne-Pays-de-Loire", "Centre-Est", "Centre-Limousin-Poitou-Charentes",
                 "Cote-d-Azur", "Hauts-de-France", "Ile-de-France", "Normandie", "Occitanie-Est", "Occitanie-Ouest",
                 "Provence-Corse", "Rhone-Auvergne"]
@@ -39,6 +42,13 @@ SOURCES_FR: list[dict] = [
     {"id": "fr_pasteur_research", "name": "Institut Pasteur – offres des unités de recherche (research.pasteur.fr)", "type": "html_list",
      "url": "https://research.pasteur.fr/en/jobs/", "link": r"/en/job/", "home": "https://research.pasteur.fr/en/jobs/",
      "institution": "Institut Pasteur"},
+    {"id": "fr_cea", "name": "CEA – offres d'emploi (postdocs et chercheurs ; IDMIT, Joliot…)", "type": "html_list",
+     "urls": [f"https://www.emploi.cea.fr/offre-de-emploi/liste-offres.aspx?mode=list&keywords={quote_plus(t)}"
+              for t in ["postdoc", "post-doctorat", "post-doctorant", "immunologie", "immunology", "biologie", "vaccin", "infectiologie"]],
+     "link": r"/offre-de-emploi/emploi-", "home": "https://www.emploi.cea.fr/", "institution": "CEA"},
+    {"id": "fr_cochin", "name": "Institut Cochin (Paris) – offres d'emploi", "type": "html_list",
+     "url": "https://institutcochin.fr/en/job-offers", "link": r"^/en/(job-offers/|offres-demploi/|post)", "title_sel": ".card__title",
+     "home": "https://institutcochin.fr/en/job-offers", "institution": "Institut Cochin (Inserm, CNRS, Université Paris Cité)"},
     {"id": "fr_gustave", "name": "Gustave Roussy – offres d'emploi", "type": "html_list",
      "url": "https://www.gustaveroussy.fr/offres-emploi", "link": r"/offres-emploi/[a-z\-]+/", "pages": 4,
      "page_fmt": "{url}?page={n}", "home": "https://www.gustaveroussy.fr/offres-emploi", "institution": "Gustave Roussy"},
@@ -49,7 +59,8 @@ SOURCES_FR: list[dict] = [
      "url": "https://www.igmm.cnrs.fr/emplois-stages/", "link": r"/jobs/", "home": "https://www.igmm.cnrs.fr/emplois-stages/",
      "institution": "Institut de Génétique Moléculaire de Montpellier (IGMM)"},
     {"id": "fr_nature", "name": "Nature Careers – France", "type": "html_list",
-     "urls": ["https://www.nature.com/naturecareers/jobs/france/immunology", "https://www.nature.com/naturecareers/jobs/france/postdoctoral"],
+     "urls": ["https://www.nature.com/naturecareers/jobs/france/immunology", "https://www.nature.com/naturecareers/jobs/france/postdoctoral",
+              "https://www.nature.com/naturecareers/jobs/france/scientist"],
      "link": r"/naturecareers/job/\d+", "prefilter": False, "home": "https://www.nature.com/naturecareers/jobs/france/"},
     {"id": "fr_jobsacuk", "name": "jobs.ac.uk – France", "type": "html_list",
      "urls": [f"https://www.jobs.ac.uk/search/?keywords={quote_plus(t)}&location=France" for t in JOBSACUK_TERMS],
@@ -57,9 +68,10 @@ SOURCES_FR: list[dict] = [
     {"id": "fr_francetravail", "name": "France Travail", "type": "html_list",
      "urls": [f"https://candidat.francetravail.fr/offres/recherche?motsCles={quote_plus(t)}" for t in FT_TERMS],
      "link": r"/offres/recherche/detail/\w+$", "prefilter": False, "home": "https://candidat.francetravail.fr/offres/recherche"},
-    {"id": "fr_sanofi", "name": "Sanofi – Careers (Workday)", "type": "workday", "tenant": "sanofi", "wd": "wd3",
-     "site": "SanofiCareers", "queries": ["Postdoctoral", "Postdoc", "Post-doctorant"], "home": "https://www.sanofi.com/fr/carrieres",
-     "institution": "Sanofi", "country_filter": "France"},
+    {"id": "fr_sanofi", "name": "Sanofi – Careers (Workday ; collecte depuis l'ordinateur)", "type": "workday", "tenant": "sanofi",
+     "wd": "wd3", "site": "SanofiCareers", "queries": ["Postdoctoral", "Postdoc", "Post-doctorant", "Scientist Immunology",
+                                                       "Research Scientist", "Chercheur"],
+     "home": "https://www.sanofi.com/fr/carrieres", "institution": "Sanofi", "country_filter": "France", "pc_only": True},
 ]
 
 SOURCES_NOT_COLLECTED_FR: list[dict] = [

@@ -34,8 +34,9 @@ export default function Dashboard({ cc, version }: { cc: CC; version: number }) 
         <p className="muted text-sm mt-1">Mise à jour automatique toutes les heures · dernière actualisation {ago(meta.last_run?.finished)}.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {tile("emplois postdoctoraux vérifiés", cats.ouverte ?? 0, `#/${cc}/offres`)}
+        {tile("emplois scientifiques (hors postdoc)", cats.scientifique ?? 0, `#/${cc}/offres?cat=scientifique`)}
         {tile("nouvelles cette semaine", meta.counts.new7, `#/${cc}/nouveautes`)}
         {tile("laboratoires", meta.counts.labs, `#/${cc}/laboratoires`)}
       </div>

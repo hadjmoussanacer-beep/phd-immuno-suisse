@@ -3,7 +3,12 @@
 Site en ligne : **https://hadjmoussanacer-beep.github.io/phd-immuno-suisse/** (adresse et nom de dépôt historiques conservés
 pour ne pas casser l'application installée ni les comptes).
 
-> **Périmètre (depuis le 2026-11-30) : emplois postdoctoraux rémunérés uniquement.** Intitulés recherchés : Postdoctoral
+> **Périmètre (depuis le 2026-11-30) : emplois rémunérés accessibles à une personne ayant déjà son doctorat.**
+> Priorité aux emplois postdoctoraux ; une catégorie distincte « **Emplois scientifiques** » regroupe les postes hors postdoc
+> qui exigent le doctorat et restent accessibles en début de carrière (Research Scientist, Research Fellow, Junior Scientist,
+> chercheur·e, chargé·e de recherche, Wissenschaftler·in ; CDD ou CDI). Recherches en français, anglais et allemand.
+> Aucun poste consistant à préparer un doctorat n'est jamais publié (garde-fou à l'export, en ligne et tests bloquant le
+> déploiement : `tests/test_no_phd.py`). Intitulés postdoc recherchés : Postdoctoral
 > Researcher / Fellow / Scientist / Research Associate / Research Position, Postdoc in Immunology, chercheur·e postdoctoral·e,
 > chercheur·e contractuel·le titulaire d'un doctorat, Research Scientist lorsque le doctorat est exigé et que le profil est
 > postdoctoral. **Exclus** : PhD student/candidate/position, doctoral student/candidate, doctorat, thèse, contrat doctoral,
@@ -12,7 +17,8 @@ pour ne pas casser l'application installée ni les comptes).
 > purgées (liste conservée dans la table `purged` de chaque base).
 
 Deux **espaces strictement séparés** — 🇨🇭 Suisse (accents rouges, CHF, cantons) et 🇫🇷 France (accents bleus, euros, régions et
-départements) — avec pour chacun : tableau de bord, emplois classés en **Emplois vérifiés**, **À vérifier** (offre
+départements) — avec pour chacun : tableau de bord, emplois classés en **Emplois vérifiés** (postdocs),
+**Emplois scientifiques** (hors postdoc, doctorat exigé), **À vérifier** (offre
 plausible mais ambiguë, raison affichée) et **Archives**, nouveautés, laboratoires, carte, statistiques, suivi des
 candidatures et sources. Seule la page d'accueil permet une recherche simultanée, dont les résultats restent présentés
 pays par pays. Collectes, bases, verrous, exports et notifications sont indépendants par pays.
@@ -73,9 +79,14 @@ chaque collecte) : il fonctionne identiquement en local, hors connexion (PWA) et
 ## Fonctionnement de la veille
 
 1. Chaque heure, chaque source est interrogée (robots.txt respecté, ≥ 2 s entre requêtes par domaine, aucune
-   protection anti-bot contournée). Pages de liste HTML, API JSON publiques (prospective.ch pour UZH/Berne/Insel,
-   Workday pour Roche/Novartis/CSL), annonces PDF (IRB), pages de projets (EPFL EDBB/EDMS).
-2. Les intitulés postdoctoraux sont retenus ; doctorats, stages, formations, postes permanents ou techniques écartés ; la page de l'annonce est
+   protection anti-bot contournée). Pages de liste HTML, API JSON publiques (prospective.ch pour UZH/Berne/Insel),
+   sites carrière officiels de Roche (careers.roche.com) et Novartis (novartis.com/careers), annonces PDF (IRB).
+   **Indépendance vis-à-vis de l'ordinateur** : la collecte horaire tourne sur GitHub Actions. Seules les API Workday de
+   CSL Behring et Sanofi refusent les serveurs de GitHub (HTTP 429, non contourné) : elles sont marquées `pc_only` et
+   collectées par la tâche horaire de l'ordinateur quand il est allumé ; Roche et Novartis passent désormais par leurs
+   sites carrière publics, accessibles depuis GitHub.
+2. Les intitulés postdoctoraux et de chercheur sont retenus ; doctorats (y compris « opportunity to pursue a PhD »,
+   « Möglichkeit zur Promotion »), stages, formations, postes seniors ou techniques écartés ; la page de l'annonce est
    téléchargée, la pertinence immunologique évaluée (seuil), la localisation suisse vérifiée.
 3. Extraction des champs, **contacts relevés tels quels** sur la page (nom associé seulement s'il figure sur la page),
    rapprochement avec l'annuaire des laboratoires (e-mail du PI publié sur la page du labo).

@@ -117,6 +117,8 @@ def _push(cfg, notes, cc="ch", con=None):
 
 
 def sync_offers_supabase(con, cc: str | None = None):
+    from .classify import publishable
+
     """Recopie les offres dans la table publique « offers » de Supabase (base de données en ligne)."""
     cfg = _cfg()
     if not (cfg["supabase_url"] and cfg["supabase_service_key"]):
@@ -128,6 +130,8 @@ def sync_offers_supabase(con, cc: str | None = None):
     rows = []
     for r in con.execute("SELECT id, status, data, first_seen FROM offers"):
         d = json.loads(r["data"])
+        if not publishable(d):  # garde-fou : jamais d'offre de doctorat en ligne
+            continue
         dl = d.get("deadline")
         rows.append({"id": r["id"], "status": r["status"], "title": d.get("title", "")[:500], "institution": d.get("institution"),
                      "deadline": dl if dl and len(dl) == 10 else None, "score": (d.get("score") or {}).get("total"),

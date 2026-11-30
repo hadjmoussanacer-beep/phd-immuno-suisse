@@ -26,7 +26,7 @@ export function OfferCard({ o }: { o: Offer }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-1.5 mb-1.5">
             {o.is_new && <span className="chip chip-new">Nouvelle offre</span>}
-            {o.category === "a_verifier" ? <span className="chip chip-warn" title={(o.review_reasons || []).join(" ; ")}>{CATEGORY_LABEL[o.category]}</span> : o.category === "ouverte" ? <span className="chip chip-ok">Postdoc vérifié</span> : o.category && <span className="chip chip-info">{CATEGORY_LABEL[o.category]}</span>}
+            {o.category === "a_verifier" ? <span className="chip chip-warn" title={(o.review_reasons || []).join(" ; ")}>{CATEGORY_LABEL[o.category]}</span> : o.category === "ouverte" ? <span className="chip chip-ok">Postdoc vérifié</span> : o.category === "scientifique" ? <span className="chip chip-ok">Emploi scientifique vérifié</span> : o.category && <span className="chip chip-info">{CATEGORY_LABEL[o.category]}</span>}
             <StatusChip o={o} />
           </div>
           <h3 className="font-semibold leading-snug line-clamp-3"><a href={href} className="no-underline text-inherit hover:underline">{showTitle}</a></h3>

@@ -42,15 +42,17 @@ export function money(n: number | undefined | null, cur: "CHF" | "EUR"): string 
   return cur === "CHF" ? `CHF ${v}` : `${v} €`;
 }
 
-export const CATEGORY_ORDER = ["ouverte", "a_verifier", "archivee"] as const;
+export const CATEGORY_ORDER = ["ouverte", "scientifique", "a_verifier", "archivee"] as const;
 export type Category = (typeof CATEGORY_ORDER)[number];
 export const CATEGORY_LABEL: Record<Category, string> = {
   ouverte: "Emplois vérifiés",
+  scientifique: "Emplois scientifiques",
   a_verifier: "À vérifier",
   archivee: "Archives",
 };
 export const CATEGORY_HELP: Record<Category, string> = {
   ouverte: "Emplois postdoctoraux rémunérés : niveau postdoctoral confirmé, doctorat exigé, offre active, page officielle et lien de candidature vérifiés.",
+  scientifique: "Emplois scientifiques hors postdoc accessibles aux titulaires d'un doctorat (Research Scientist, Research Fellow, Junior Scientist, chercheur·e, CDD ou CDI) : doctorat exigé, poste de début de carrière, offre active et lien de candidature vérifiés.",
   a_verifier: "Offres plausibles mais ambiguës (rémunération, niveau, financement ou lien à confirmer) : la raison est indiquée sur chaque offre.",
   archivee: "Offres expirées, pourvues ou retirées.",
 };
