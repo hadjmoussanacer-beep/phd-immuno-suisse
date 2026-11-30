@@ -82,7 +82,8 @@ chaque collecte) : il fonctionne identiquement en local, hors connexion (PWA) et
    protection anti-bot contournée). Pages de liste HTML, API JSON publiques (prospective.ch pour UZH/Berne/Insel),
    sites carrière officiels de Roche (careers.roche.com) et Novartis (novartis.com/careers), annonces PDF (IRB).
    **Indépendance vis-à-vis de l'ordinateur** : la collecte horaire tourne sur GitHub Actions. Seules les API Workday de
-   CSL Behring et Sanofi refusent les serveurs de GitHub (HTTP 429, non contourné) : elles sont marquées `pc_only` et
+   CSL Behring et Sanofi refusent les serveurs de GitHub (HTTP 429, non contourné), et myScience les redirige vers une
+   vérification anti-robot (`/verify`, non contournée) : ces sources sont marquées `pc_only` et
    collectées par la tâche horaire de l'ordinateur quand il est allumé ; Roche et Novartis passent désormais par leurs
    sites carrière publics, accessibles depuis GitHub.
 2. Les intitulés postdoctoraux et de chercheur sont retenus ; doctorats (y compris « opportunity to pursue a PhD »,
@@ -97,6 +98,20 @@ chaque collecte) : il fonctionne identiquement en local, hors connexion (PWA) et
 
 Journaux : `logs/collecte.log`. Base : `data/phd_immuno.sqlite`. Configuration optionnelle : `config.json` (voir
 `config.example.json`).
+
+## Revue individuelle et surveillance des sources
+
+- `collector/review_decisions.json` : décisions prises après examen individuel d'une offre (page officielle relue) —
+  `exclure` (hors immunologie, hors pays, doublon, poste non accessible après le doctorat) ou `verifie` (publiée au niveau
+  `postdoc` ou `scientifique`, champs corrigés). Appliquées à chaque collecte ; motif et date conservés.
+- L'absence de salaire ou de durée n'est jamais un motif de déclassement d'un vrai postdoc ; une annonce ancienne encore
+  listée sur le site officiel de l'établissement est considérée comme active.
+- Lien officiel privilégié : quand une offre est relayée par un agrégateur (jobs.ch, myScience, Nature, Choisir le service
+  public…), l'URL et le lien de candidature pointent vers la page de l'établissement.
+- Page « Sources » : état de chaque source (annonces lues / accessible sans offre pertinente / accessible sans annonce
+  listée / inaccessible / collectée par l'ordinateur) et date de la dernière collecte réussie. Une source inaccessible ne
+  fait jamais disparaître ses offres (seule une page d'annonce en 404/410 deux fois de suite, ou « poste pourvu », ferme
+  l'offre).
 
 ## Tests
 

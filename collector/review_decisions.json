@@ -310,5 +310,26 @@
    "duration": "2,5 ans (renouvellement annuel)",
    "apply_url": "https://emea2.softfactors.com/job-opening/rgum-Jvx6gJoGwZ6S7DDlZC#!/?lang=en"
   }
+ },
+ {
+  "country": "fr",
+  "title": "Ingénieur de recherche en microbiologie moléculaire – Homeostasie membranaire et cell cellulaire bactér",
+  "urls": [
+   "https://choisirleservicepublic.gouv.fr/offre-emploi/ingenieur-de-recherche-en-microbiologie-moleculaire--homeostasie-membranaire-et-cell-cellulaire-bacter-reference-UMR5086-CHRGRA0-009/",
+   "https://emploi.cnrs.fr/Offres/CDD/UMR5086-CHRGRA0-009/Default.aspx"
+  ],
+  "decision": "exclure",
+  "reason": "pas de lien scientifique réel avec l'immunologie : homéostasie membranaire et cycle cellulaire de Streptococcus pneumoniae (biologie bactérienne, sans étude de l'hôte)",
+  "reviewed": "2026-11-30"
+ },
+ {
+  "country": "fr",
+  "title": "Scientist - Postdoctoral fellowship: Novel therapeutic strategies to treat liver cancer",
+  "urls": [
+   "https://www.nature.com/naturecareers/job/12866309/scientist-postdoctoral-fellowship-novel-therapeutic-strategies-to-treat-liver-cancer/?LinkSource=PremiumListing"
+  ],
+  "decision": "exclure",
+  "reason": "pas de lien scientifique réel avec l'immunologie : stratégies thérapeutiques contre la fibrose et les cancers du foie ; l'immunologie n'est citée que comme formation acceptée parmi d'autres",
+  "reviewed": "2026-11-30"
  }
 ]
